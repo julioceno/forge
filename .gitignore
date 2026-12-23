@@ -1,0 +1,8 @@
+node_modules/
+dist/
+dist-catalog/
+artifacts/
+cypress/screenshots/
+cypress/videos/
+
+.cypress-cache/

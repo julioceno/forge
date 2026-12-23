@@ -1,0 +1,39 @@
+# Forge — produto e regras de negócio
+
+## Visão
+O Forge deve permitir construir fichas de musculação, executar os treinos diariamente, registrar séries e acompanhar evolução, com interface limpa, rápida e offline. Uso pessoal sem conta no MVP. O produto deve parecer um aplicativo instalado, não um site de formulários.
+
+## Jornadas previstas
+### 1. Biblioteca de exercícios
+Cadastrar, editar, consultar e pesquisar exercícios. Campos incluem nome, grupo muscular e equipamento quando aplicável. Ícones genéricos reutilizáveis: equipamento define a opção padrão, é possível sobrescrever e voltar ao padrão; escolha manual não obrigatória. Preservar biblioteca e identidade visual existentes quando portá-las. Tratar equipamento ausente e ícone inválido com fallback. Exclusão não destrói registros históricos.
+
+### 2. Fichas de treino
+Criar fichas utilizando exercícios cadastrados, organizar sua ordem e configurar séries, carga ou repetições planejadas conforme aplicável. Editar ficha sem alterar treinos anteriores. Não incluir duplicar, arquivadas ou tempo estimado no layout inicial, conforme decisão visual anterior. A regra de seleção do treino de hoje deve ser confirmada antes de inventar agenda.
+
+### 3. Home
+Card de treino de hoje conforme fluxo aprovado, ação para iniciar e indicar/retomar treino em andamento. Usar layout e componentes aprovados (sem avatar decorativo ou usuário falso). Não criar detalhes comerciais desnecessários.
+
+### 4. Execução
+- Iniciar treino a partir de uma ficha cria uma sessão com snapshot dos exercícios, nomes, ordem e alvos originais.
+- O relógio total inicia com a sessão e permanece em posição consistente ao navegar por exercícios. Timer de descanso é opcional; pode ser aberto, minimizado ou encerrado sem interromper o treino.
+- Registrar carga e repetições por série, permitir correções, ajustar número de séries, pular exercícios e ir livremente a outro.
+- Reordenar exercícios e incluir exercícios extras dentro da sessão atual, sem alterar a ficha de origem.
+- Sair para outra aba e retomar. Fechar/reabrir offline recupera sessão e últimas séries confirmadas.
+- Finalizar com resumo, revisão/ajuste dos registros quando permitido, persistir e mostrar histórico. Descartar requer confirmação. Não duplicar série por toque duplo ou conclusão repetida.
+
+### 5. Histórico e evolução
+Sessões finalizadas guardam snapshot independente. Alterar/excluir ficha ou exercício depois não muda o que foi feito. Mostrar lista, detalhes, evolução de cargas/repetições, volume e constância. Derivar métricas de registros reais, com unidade consistente; volume é soma da carga × repetições para séries compatíveis confirmadas. Registro de peso corporal sob demanda, sem check-in obrigatório.
+
+### 6. Offline e continuidade
+Treinar sem rede após primeira preparação. Gravação durável de cada ação confirmada. Evitar sessão duplicada e informar erro de gravação. Backup/exportação e importação validada com controle de conflitos antes de ampliar uso. PC e celular têm dados independentes sem sync.
+
+## Regras centrais
+- Uma sessão ativa por vez no MVP. Para iniciar outra, pedir retomar ou descartar com confirmação.
+- Snapshot e ficha são independentes. Mudanças dentro do treino nunca alteram automaticamente a ficha.
+- Carga/repetições validadas sem confundir campo vazio com zero ou série ainda não realizada. Escolher unidades e arredondamento com responsável quando necessário.
+- Tempo total e descanso derivam de início/fim, com recuperação correta após background. Não depender de timer JS executando com app fechado.
+- Não criar dados reais fictícios; exemplos são isolados no catálogo/testes.
+- Sem conta, pagamento, rede social, analytics, integração externa, notificações remotas ou Dynamic Island no MVP.
+
+## Evolução da documentação
+Este documento é a referência de negócio, não uma lista de telas para implementar no primeiro prompt. Só altere regras quando houver decisão. A primeira entrega é a biblioteca de componentes; telas e funcionalidades vêm após aprovação do catálogo.
