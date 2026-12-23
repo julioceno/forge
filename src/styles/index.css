@@ -6,7 +6,7 @@
   min-height: 100dvh;
   place-items: center;
   padding: 24px;
-  background: #0b0b0b;
+  background: var(--color-background);
 }
 
 .splash__logo {
@@ -15,3 +15,53 @@
   max-width: 100%;
   height: auto;
 }
+
+@theme {
+  --color-background: #0B0B0B;
+  --color-surface: #141414;
+  --color-surface-elevated: #1C1C1C;
+  --color-border: #242424;
+  --color-primary: #8DE578;
+  --color-primary-pressed: #73C961;
+  --color-primary-muted: #152817;
+  --color-forest-dark: #123524;
+  --color-text-primary: #F5F7F5;
+  --color-text-secondary: #A0AAA4;
+  --color-text-muted: #68766D;
+  --color-text-on-primary: #0D1411;
+  --color-error: #E57373;
+  --color-warning: #E8BD70;
+  --color-success: #8DE578;
+  --color-control-border: color-mix(in srgb, var(--color-border) 78%, var(--color-text-secondary));
+  --color-control-disabled: color-mix(in srgb, var(--color-text-secondary) 55%, var(--color-text-muted));
+  --color-danger-surface: color-mix(in srgb, var(--color-background) 73%, var(--color-error));
+  --color-danger-solid: color-mix(in srgb, var(--color-background) 42%, var(--color-error));
+  --radius-control: 0.875rem;
+  --radius-panel: 1.125rem;
+}
+
+@layer base {
+  html { color-scheme: dark; }
+  body { @apply bg-background text-text-primary; }
+  button:not(:disabled) { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+}
+
+@utility tap-control {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .forge-sheet[data-state="open"] { animation: forge-slide 220ms ease-out both; }
+  .forge-sheet[data-state="closed"] { animation: forge-slide-out 180ms ease-in both; }
+  .forge-sheet-overlay[data-state="open"] { animation: forge-fade 200ms ease-out both; }
+  .forge-sheet-overlay[data-state="closed"] { animation: forge-fade-out 180ms ease-in both; }
+}
+
+@keyframes forge-slide { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes forge-slide-out { from { transform: translateY(0); } to { transform: translateY(100%); } }
+@keyframes forge-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes forge-fade-out { from { opacity: 1; } to { opacity: 0; } }
