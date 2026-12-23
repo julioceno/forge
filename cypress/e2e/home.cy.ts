@@ -10,7 +10,7 @@ describe('Início do Forge', () => {
     cy.get('main').should('not.contain.text', 'Upper A')
 
     cy.document().then((document) => {
-      cy.get('[aria-label="Navegação principal"]').contains('a', 'Treinos').click()
+      cy.get('[aria-label="Navegação principal"]').contains('a', 'Evolução').click()
       cy.get('main').should(($main) => expect($main[0].scrollTop).to.be.greaterThan(0))
       cy.contains('button', 'Meus treinos').click()
       cy.get('[role=dialog]').should('contain.text', 'Suas fichas aparecerão aqui')

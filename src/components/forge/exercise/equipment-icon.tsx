@@ -1,4 +1,4 @@
-import { Accessibility, Armchair, Cable, Dumbbell, PanelsTopLeft } from 'lucide-react'
+import { Accessibility, Armchair, Cable, CircleDot, Dumbbell, PanelsTopLeft, StretchHorizontal, Weight } from 'lucide-react'
 
 const equipmentIcons = {
   'Máquina': PanelsTopLeft,
@@ -6,6 +6,10 @@ const equipmentIcons = {
   'Barra': Dumbbell,
   'Banco': Armchair,
   'Cabo': Cable,
+  'Polia': Cable,
+  'Kettlebell': Weight,
+  'Elástico': StretchHorizontal,
+  'Outros': CircleDot,
   'Peso corporal': Accessibility,
 }
 
