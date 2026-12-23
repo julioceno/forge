@@ -26,7 +26,7 @@ describe('Design system do Forge', () => {
       cy.get('button').eq(2).should('be.disabled').and('not.have.attr', 'aria-busy')
       cy.get('button').eq(3).should('be.disabled').and('have.attr', 'aria-busy', 'true')
     })
-    cy.get('[role=status]').should('have.text', 'Ação concluída: Iniciar treino')
+    cy.get('[data-cy=catalog-notice]').should('have.text', 'Ação concluída: Iniciar treino')
   })
 
   it('edita campos, relaciona erros e aceita carga decimal com vírgula', () => {
@@ -77,7 +77,7 @@ describe('Design system do Forge', () => {
       cy.get('[aria-label="Reproduzir Treino A"]').click()
       namedButton('Halteres').click().should('have.attr', 'aria-pressed', 'true')
     })
-    cy.get('[role=status]').should('have.text', 'Reproduzir Treino A')
+    cy.get('[data-cy=catalog-notice]').should('have.text', 'Reproduzir Treino A')
   })
 
   it('fecha sheets por Esc, fundo, botão, Voltar e gesto, com foco restaurado', () => {
@@ -119,7 +119,7 @@ describe('Design system do Forge', () => {
       cy.contains('label', 'Ombros').click()
       namedButton('Confirmar').click()
     })
-    cy.get('[role=status]').should('have.text', 'Grupo selecionado: Ombros')
+    cy.get('[data-cy=catalog-notice]').should('have.text', 'Grupo selecionado: Ombros')
     namedButton('Abrir seleção').click()
     cy.contains('label', 'Ombros').find('[role=radio]').should('have.attr', 'aria-checked', 'true')
     cy.get('[aria-label=Fechar]').click()
@@ -133,7 +133,7 @@ describe('Design system do Forge', () => {
     cy.get('[role=dialog]').should('be.visible')
     namedButton('Iniciar timer').click()
     cy.get('[role=dialog]').should('not.exist')
-    cy.get('[role=status]').should('have.text', 'Ajustes confirmados: 1 min e 31 s')
+    cy.get('[data-cy=catalog-notice]').should('have.text', 'Ajustes confirmados: 1 min e 31 s')
   })
 
   it('mantém o cabeçalho visível ao navegar pelos seis grupos', () => {

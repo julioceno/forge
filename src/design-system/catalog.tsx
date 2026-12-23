@@ -7,6 +7,12 @@ import { Selection } from './examples/selection/selection'
 import { Navigation } from './examples/navigation/navigation'
 import { Surfaces } from './examples/surfaces'
 import { Sheets } from './examples/sheets/sheets'
+import { Feedback } from './examples/feedback/feedback'
+import { Exercises } from './examples/exercise/exercises'
+import { WorkoutSets } from './examples/workout/workout-sets'
+import { Timers } from './examples/timers/timers'
+import { Progress } from './examples/progress/progress'
+import { InterfaceStates } from './examples/interface/interface-states'
 
 const colors = [
   'background', 'surface', 'surface-elevated', 'border', 'primary', 'primary-pressed', 'primary-muted', 'forest-dark',
@@ -20,6 +26,12 @@ const groups = [
   ['navegacao', 'Navegação', 'Headers, barra de navegação e tabs'],
   ['cards-listas', 'Cards e listas', 'Superfícies, listas e itens acionáveis'],
   ['bottom-sheets', 'Bottom Sheets', 'Superfícies modais para ações, seleções e formulários'],
+  ['dialogs-avisos', 'Dialogs e avisos', 'Confirmações, alertas e mensagens de estado'],
+  ['exercicios-fichas', 'Exercícios e fichas', 'Linhas, cards e elementos para exercícios e rotinas'],
+  ['series', 'Séries de treino', 'Controles, densidades e estados das séries de exercícios'],
+  ['cronometros', 'Cronômetros', 'Timers de treino, descanso e ajustes de tempo'],
+  ['graficos', 'Gráficos e evolução', 'Métricas, gráficos e acompanhamento'],
+  ['estados-interface', 'Estados de interface', 'Vazio, carregamento, erro, offline e atualização'],
 ] as const
 
 export default function Catalog() {
@@ -59,6 +71,12 @@ export default function Catalog() {
           <Section group={groups[3]}><Navigation announce={announce} /></Section>
           <Section group={groups[4]}><Surfaces announce={announce} /></Section>
           <Section group={groups[5]}><Sheets announce={announce} /></Section>
+          <Section group={groups[6]}><Feedback /></Section>
+          <Section group={groups[7]}><Exercises announce={announce} /></Section>
+          <Section group={groups[8]}><WorkoutSets announce={announce} /></Section>
+          <Section group={groups[9]}><Timers announce={announce} /></Section>
+          <Section group={groups[10]}><Progress /></Section>
+          <Section group={groups[11]}><InterfaceStates announce={announce} /></Section>
           <details className="rounded-panel border border-border bg-surface px-4">
             <summary className="tap-control min-h-12 cursor-pointer py-3 text-sm font-semibold">Paleta de cores</summary>
             <ul className="grid grid-cols-2 gap-2 pb-4 sm:grid-cols-4">
@@ -70,7 +88,7 @@ export default function Catalog() {
           </details>
         </div>
       </main>
-      <div role="status" className={notice ? 'pointer-events-none fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 mx-auto w-fit max-w-[calc(100%_-_2rem)] rounded-full border border-control-border bg-surface-elevated px-4 py-2 text-center text-sm text-text-primary shadow-lg' : 'sr-only'}>
+      <div role="status" data-cy="catalog-notice" className={notice ? 'pointer-events-none fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 mx-auto w-fit max-w-[calc(100%_-_2rem)] rounded-full border border-control-border bg-surface-elevated px-4 py-2 text-center text-sm text-text-primary shadow-lg' : 'sr-only'}>
         {notice?.message}
       </div>
     </div>

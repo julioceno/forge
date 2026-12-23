@@ -10,8 +10,9 @@ type RowAction =
 
 type ListRowProps = RowAction & {
   title: string
-  description?: string
+  description?: ReactNode
   icon?: ReactNode
+  iconAccent?: boolean
   secondaryAction?: ReactNode
   chevron?: boolean
   inset?: boolean
@@ -19,7 +20,7 @@ type ListRowProps = RowAction & {
 }
 
 export function ListRow({
-  title, description, icon, secondaryAction, href, onClick, selected, chevron = selected === undefined, inset, elevated,
+  title, description, icon, iconAccent, secondaryAction, href, onClick, selected, chevron = selected === undefined, inset, elevated,
 }: ListRowProps) {
   const rowClass = twMerge('tap-control flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-[inherit] px-3 py-2 text-left active:bg-primary-muted',
     secondaryAction && 'rounded-r-none')
@@ -29,7 +30,7 @@ export function ListRow({
         <span aria-hidden="true" className={twMerge('ml-1 grid size-6 shrink-0 place-items-center rounded-md border-2 border-text-secondary', selected && 'border-primary bg-primary text-text-on-primary')}>
           {selected && <Check className="size-4 stroke-3" />}
         </span>
-      ) : icon && <IconTile>{icon}</IconTile>}
+      ) : icon && <IconTile accent={iconAccent}>{icon}</IconTile>}
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold">{title}</span>
         {description && <span className="block text-xs text-text-secondary">{description}</span>}
