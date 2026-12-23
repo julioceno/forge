@@ -3,6 +3,16 @@
 const section = (id: string) => cy.get(`section#${id}`)
 const namedButton = (text: string) => cy.contains('button', new RegExp(`^${text}$`))
 
+describe('Rotas do Forge', () => {
+  it('abre a página inicial e aceita acesso direto ao catálogo com barra final', () => {
+    cy.visit('/')
+    cy.get('main img[alt="Forge"]').should('be.visible')
+    cy.visit('/design-system/')
+    cy.get('h1').should('have.text', 'Design system')
+    cy.location('pathname').should('eq', '/design-system/')
+  })
+})
+
 describe('Design system do Forge', () => {
   beforeEach(() => {
     cy.visit('/design-system')
