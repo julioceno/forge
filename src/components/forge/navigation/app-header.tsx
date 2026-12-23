@@ -4,7 +4,7 @@ import { twMerge } from 'tailwind-merge'
 import logo from '../../../assets/brand/forge-logo-horizontal.svg'
 import { IconButton } from '../actions/icon-button'
 
-type HeaderProps = { actions?: ReactNode } & (
+type HeaderProps = { actions?: ReactNode; className?: string } & (
   | { variant: 'app' }
   | { variant?: 'detail' | 'leading'; title: string; onBack?: () => void }
 )
@@ -15,6 +15,7 @@ export function AppHeader(props: HeaderProps) {
     <header className={twMerge(
       'grid min-h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-panel border border-border bg-surface px-2.5 py-2',
       !app && props.variant !== 'leading' && 'grid-cols-[1fr_minmax(0,2fr)_1fr]',
+      props.className,
     )}>
       {app ? <img src={logo} alt="Forge" className="col-span-2 ml-2 w-28 max-w-full tap-control" draggable={false} /> :
         <>

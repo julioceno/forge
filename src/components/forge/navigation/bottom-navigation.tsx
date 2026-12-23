@@ -4,7 +4,7 @@ import { twMerge } from 'tailwind-merge'
 type NavigationItem = { value: string; label: string; icon: ReactNode; href: string }
 
 export function BottomNavigation({
-  items, value, onChange, hideLabels, label, floating,
+  items, value, onChange, hideLabels, label, floating, className,
 }: {
   items: readonly NavigationItem[]
   value: string
@@ -12,10 +12,11 @@ export function BottomNavigation({
   hideLabels?: boolean
   label: string
   floating?: boolean
+  className?: string
 }) {
   return (
     <nav aria-label={label} className={twMerge('flex rounded-full border border-control-border bg-surface p-1.5',
-      floating && 'fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 mx-auto max-w-xl shadow-xl')}>
+      floating && 'fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 mx-auto max-w-xl shadow-xl', className)}>
       {items.map(({ value: itemValue, label: itemLabel, icon, href }) => (
         <a key={itemValue} href={href} aria-current={value === itemValue ? 'page' : undefined}
           onClick={(event) => {

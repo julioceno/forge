@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import logo from '../assets/brand/forge-logo-horizontal.svg'
 import { Section } from './layout/catalog-section'
 import { Buttons } from './examples/buttons/buttons'
@@ -77,6 +78,9 @@ export default function Catalog() {
           <Section group={groups[9]}><Timers announce={announce} /></Section>
           <Section group={groups[10]}><Progress /></Section>
           <Section group={groups[11]}><InterfaceStates announce={announce} /></Section>
+          <Link to="/design-system/inicio" className="tap-control inline-flex min-h-12 items-center rounded-control border border-control-border bg-surface px-4 text-sm font-semibold">
+            Prévia da tela inicial
+          </Link>
           <details className="rounded-panel border border-border bg-surface px-4">
             <summary className="tap-control min-h-12 cursor-pointer py-3 text-sm font-semibold">Paleta de cores</summary>
             <ul className="grid grid-cols-2 gap-2 pb-4 sm:grid-cols-4">
