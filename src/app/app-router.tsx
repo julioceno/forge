@@ -4,6 +4,11 @@ import { ExerciseDetailsScreen } from '../features/exercises/exercise-details-sc
 import { ExerciseFormScreen } from '../features/exercises/exercise-form-screen'
 import { ExerciseLibraryLayout } from '../features/exercises/exercise-library-layout'
 import { ExerciseLibraryScreen } from '../features/exercises/exercise-library-screen'
+import { EditRoutineScreen } from '../features/routines/edit-routine-screen'
+import { RoutineDetailsScreen } from '../features/routines/routine-details-screen'
+import { RoutineEditorScreen } from '../features/routines/routine-editor-screen'
+import { RoutineLibraryLayout } from '../features/routines/routine-library-layout'
+import { RoutineLibraryScreen } from '../features/routines/routine-library-screen'
 import { HomeScreen } from '../features/home/home-screen'
 import { AppShell } from './app-shell'
 import { Splash } from './splash'
@@ -20,6 +25,12 @@ const router = createBrowserRouter(createRoutesFromElements(
         <Route index element={<ExerciseLibraryScreen />} />
         <Route path="novo" element={<ExerciseFormScreen />} />
         <Route path=":exerciseId" element={<ExerciseDetailsScreen />} />
+      </Route>
+      <Route path="fichas" element={<RoutineLibraryLayout />}>
+        <Route index element={<RoutineLibraryScreen />} />
+        <Route path="nova" element={<RoutineEditorScreen />} />
+        <Route path=":routineId" element={<RoutineDetailsScreen />} />
+        <Route path=":routineId/editar" element={<EditRoutineScreen />} />
       </Route>
     </Route>
     <Route path="/design-system/inicio" element={<Suspense><HomePreview /></Suspense>} />
