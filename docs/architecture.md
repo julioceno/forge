@@ -14,7 +14,16 @@ projetos/
 O valor acima é uma referência inicial, relativa à raiz do novo Forge. Se o diretório tiver outro nome ou estiver em outro lugar, altere somente esta linha para o caminho correto. Caminhos com espaços devem ser tratados corretamente. Não presumir que a referência estará disponível em CI ou em outros computadores. Ela serve para consultar e portar o código, não como dependência de runtime, submódulo ou import. Não alterar, mover, renomear ou apagar nada da referência.
 
 ## Base técnica
-A base aprovada usa React, TypeScript, Vite e Tailwind, com Yarn Classic 1.22.22. As versões diretas ficam no `package.json` e a resolução do Yarn fica no `yarn.lock`. O shadcn e o Cypress estão configurados para a próxima etapa. A navegação será definida durante a implementação.
+A base aprovada usa React, TypeScript, Vite e Tailwind, com Yarn Classic 1.22.22. As versões diretas ficam no `package.json` e a resolução do Yarn fica no `yarn.lock`. O shadcn e o Cypress estão configurados para a próxima etapa.
+
+Use as seguintes bibliotecas quando a funcionalidade correspondente entrar no escopo:
+
+| Biblioteca | Uso no Forge |
+| --- | --- |
+| Zustand (`zustand`) | Estado compartilhado entre telas. Estado local fica no componente e dados duráveis passam pela camada de armazenamento. |
+| React Router (`react-router`) | Rotas da SPA, links internos e histórico de navegação. |
+| Motion (`motion`) | Transições móveis de tela e sobreposições, com suporte à preferência por movimento reduzido. |
+| Vite PWA (`vite-plugin-pwa`) | Geração do manifesto e do service worker no build. A configuração seguirá as regras de instalação, funcionamento offline e atualização durante o treino. |
 
 ## Organização sugerida
 ```
@@ -62,7 +71,8 @@ Definir navegação interna de forma a preservar histórico, posição do scroll
 | 22/12/2026 | Primeiro design system; shadcn como base de geração, não tema pronto | Aprovado |
 | 22/12/2026 | Cypress e comparação de screenshots | Aprovado como estratégia |
 | 22/12/2026 | Bootstrap com Yarn Classic, dependências fixadas, Cypress local e comparação com ImageMagick existente | Aprovado para o catálogo |
-| — | Roteamento de produto, PWA e storage | A confirmar |
+| — | Roteamento, estado compartilhado, animações e PWA com as bibliotecas listadas acima | Estratégia aprovada |
+| — | Configuração das rotas, PWA e armazenamento | A definir na implementação |
 Use `yarn dev` e abra `http://127.0.0.1:5173/` para conferir a estrutura inicial.
 
 Atualize esta tabela quando decisões concretas forem aprovadas. Nenhuma dependência deve ser instalada apenas por estar listada como candidata.
