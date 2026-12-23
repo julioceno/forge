@@ -1,1 +1,17 @@
 @import "tailwindcss" source("../");
+
+.splash {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 24px;
+  background: #0b0b0b;
+}
+
+.splash__logo {
+  display: block;
+  width: 120px;
+  max-width: 100%;
+  height: auto;
+}
