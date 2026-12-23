@@ -14,7 +14,6 @@ O usuário deve conseguir instalar o Forge, abrir pelo ícone, navegar, registra
 - Use a documentação como contexto, não como processo burocrático. Leia o documento relevante e altere-o apenas quando uma decisão duradoura realmente mudar.
 - Ao terminar uma atividade, rode as verificações pertinentes e a suíte de regressão. Corrija falhas causadas pelas suas mudanças. Informe brevemente o resultado, limitações e próximos passos; não crie um relatório/spec para toda alteração.
 - Trabalhe de forma incremental. Depois de aprovarmos as bases visuais e funcionais, tarefas rotineiras podem ser validadas automaticamente sem aguardar aprovação manual a cada mudança. Decisões de produto, mudanças visuais intencionais e novas dependências continuam exigindo aprovação.
-- Preserve o repositório mobile original. Nunca escreva nele; o caminho de referência fica em architecture.md.
 - Não publique, faça push ou descarte alterações/dados sem autorização.
 
 ## 3. Dependências: regra obrigatória
@@ -28,7 +27,7 @@ Shadcn e Cypress foram escolhidos como estratégia, mas isso **não** é autoriz
 Não contorne essa regra usando CDN, comandos de geradores, scripts de instalação indiretos ou copiando código de terceiros sem avaliação. Não altere versões aprovadas automaticamente. Pacotes já presentes podem ser usados conforme o escopo.
 
 ## 4. Design system antes de telas
-- Inventarie o Forge Mobile (React Native) e replique seus componentes, identidade visual e estados pertinentes usando DOM/CSS e React.
+- Construa os componentes com React e DOM/CSS usando os tokens e padrões visuais aprovados do Forge.
 - Construa e valide a biblioteca compartilhada antes de implementar as telas do produto. Use o catálogo navegável como referência.
 - Use shadcn/ui como fonte de boilerplate e base comportamental quando conveniente. O código gerado pertence ao projeto; adapte-o ao Forge, não entregue a aparência padrão do shadcn.
 - Reuse o componente existente sempre que a interação, semântica e estilo coincidirem. Não replique botão, campo, card ou sheet em cada feature.
@@ -52,7 +51,7 @@ Não contorne essa regra usando CDN, comandos de geradores, scripts de instalaç
 | Arquivo | Quando ler |
 | --- | --- |
 | docs/constitution.md | Decisões inegociáveis e escopo de mudanças |
-| docs/architecture.md | Bootstrap, estrutura técnica, PWA, referência mobile, storage |
+| docs/architecture.md | Bootstrap, estrutura técnica, PWA, storage |
 | docs/product.md | Regras de negócio e jornadas de treino |
 | docs/design-system.md | UI, tokens, componentes, catálogo, experiência mobile |
 | docs/testing.md | Implementação e verificação de testes |

@@ -1,13 +1,13 @@
 # Design system — Forge
 
 ## Objetivo e fonte
-A biblioteca é a base do produto. Antes de montar telas, mapear todos os componentes usados pelo Forge Mobile, seus estados, seus assets e as relações de composição. O repositório antigo é fonte visual e funcional; está disponível no caminho de architecture.md e deve ser consultado somente em leitura.
+A biblioteca é a base do produto. Antes de montar telas, defina os componentes necessários, seus estados, assets e relações de composição com base na identidade visual aprovada do Forge.
 
-O design do Forge continua próprio: fundo preto fosco #0B0B0B, verde forest aprovado, tipografia e ícones coerentes, layout limpo e hierarquia. Não invente novas cores/valores nem redesenhe a logo sem antes inventariar os tokens e assets existentes. Airbnb é referência de cuidado visual, DoHabit de produto mobile web; Voyager de navegação; Silk de bottom sheet. Não copie marca/identidade de terceiros. A referência principal para replicação é o Forge Mobile.
+O design do Forge continua próprio: fundo preto fosco #0B0B0B, verde forest aprovado, tipografia e ícones coerentes, layout limpo e hierarquia. Não invente novas cores/valores nem redesenhe a logo sem antes inventariar os tokens e assets existentes. Airbnb é referência de cuidado visual, DoHabit de produto mobile web; Voyager de navegação; Silk de bottom sheet. Não copie marca/identidade de terceiros.
 
-## Processo de portar componentes
-1. Inventariar o código RN, estilos, tema, fontes, assets, ícones e telas existentes. Registrar no catálogo uma lista compacta: nome original → equivalente web → estados/variações → situação implementada.
-2. Identificar sobreposições; unificar onde visual e semântica coincidirem. Separar primitives e componentes compostos compartilhados de itens específicos de domínio. Portar todos os reutilizáveis relevantes, inclusive aqueles presentes só em uma jornada já desenhada. Não criar dezenas de variantes não utilizadas.
+## Processo de criação de componentes
+1. Inventariar tokens, fontes, assets, ícones e componentes existentes no projeto. Registrar no catálogo os componentes e seus estados e variações.
+2. Identificar sobreposições; unificar onde visual e semântica coincidirem. Separar primitives e componentes compostos compartilhados de itens específicos de domínio. Implementar os reutilizáveis relevantes para as jornadas previstas. Não criar dezenas de variantes não utilizadas.
 3. Usar shadcn para gerar boilerplate quando houver equivalente adequado (Button, Input, Dialog, Drawer, etc.). Verificar o que o comando adicionará antes de executar. Instalação de dependências/regravação de arquivos só com aprovação explícita.
 4. Adaptar estilos, tokens, API, semântica e comportamento. Shadcn não dita a aparência. Onde não servir, implementar componente Forge pequeno e direto; justificar biblioteca extra antes de instalação.
 5. Mostrar estados e interações no catálogo e testá-los. O catálogo deve importar exatamente os mesmos componentes que as telas usarão. Não usar uma versão visual de demonstração e outra de produção.
@@ -23,8 +23,8 @@ O design do Forge continua próprio: fundo preto fosco #0B0B0B, verde forest apr
 | Layout/navegação | AppHeader, back, bottom navigation arredondada, tabs, container, listas/scroll, Separator |
 | Superfícies | Card, ListRow, Badge/chip, EmptyState, Skeleton apenas onde fizer sentido |
 | Sobreposição | Dialog/AlertDialog, BottomSheet/Drawer, menu/action sheet de app, toast/snackbar; comportamento de por trás/fechamento |
-| Treino reutilizável | ExerciseIcon, ExerciseRow, RoutineCard, SetRow, controle de série, cronômetro total, timer de descanso; extrair quando existirem no legado |
-| Dados | Progress/indicadores e base de gráficos conforme os existentes e aprovados |
+| Treino reutilizável | ExerciseIcon, ExerciseRow, RoutineCard, SetRow, controle de série, cronômetro total, timer de descanso; extrair quando houver uso compartilhado |
+| Dados | Progress/indicadores e base de gráficos conforme a necessidade e os padrões aprovados |
 É um mapa de descoberta, não autorização para instalar tudo ou criar componentes não usados. O inventário real pode aumentar/reduzir a lista.
 
 ## Contrato mobile
