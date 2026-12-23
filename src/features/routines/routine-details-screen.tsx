@@ -5,6 +5,7 @@ import { InterfaceState } from '../../components/forge/interface/interface-state
 import { LoadingRows } from '../../components/forge/interface/loading-rows'
 import { Card } from '../../components/forge/surfaces/card'
 import { IconTile } from '../../components/forge/surfaces/icon-tile'
+import { StartWorkoutButton } from '../workouts/start-workout-button'
 import { useRoutineDetails } from './use-routine-details'
 
 export function RoutineDetailsScreen() {
@@ -45,6 +46,7 @@ export function RoutineDetailsScreen() {
                 </li>
               ))}
             </ol>
+            <StartWorkoutButton routine={routine} className="w-full" />
           </> : <InterfaceState variant="empty" title="Ficha não encontrada" description="Consulte as fichas disponíveis na lista."
             action={{ label: 'Voltar para minhas fichas', onClick: back }} />}
     </div>

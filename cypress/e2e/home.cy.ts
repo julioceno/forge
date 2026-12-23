@@ -7,20 +7,41 @@ describe('Início do Forge', () => {
     cy.get('h1').should('contain.text', 'Bo')
     cy.contains('h2', 'Nenhuma ficha disponível').should('be.visible')
     cy.contains('button', 'Iniciar treino').should('be.disabled')
+    cy.get('button[aria-label="Registrar treino manualmente"]').should('be.enabled').and('have.class', 'bg-surface')
     cy.get('main').should('not.contain.text', 'Upper A')
 
+    for (const width of [320, 360, 390]) {
+      cy.viewport(width, 740)
+      cy.contains('button', 'Iniciar treino').parent().should(($actions) => {
+        const bounds = $actions[0].getBoundingClientRect()
+        for (const button of $actions.find('button').toArray()) {
+          const range = button.ownerDocument.createRange()
+          range.selectNodeContents(button.lastChild!)
+          const label = range.getBoundingClientRect()
+          const control = button.getBoundingClientRect()
+          expect(range.getClientRects().length).to.eq(1)
+          expect(label.left).to.be.at.least(control.left)
+          expect(label.right).to.be.at.most(control.right)
+          expect(control.right).to.be.at.most(bounds.right + 1)
+        }
+      })
+    }
+
     cy.document().then((document) => {
+      cy.get('#treinos').contains('a', 'Evolução').should('contain.text', 'Acompanhe seu progresso').click()
+      cy.location('hash').should('eq', '#progresso')
+      cy.location('pathname').should('eq', '/app')
       cy.get('[aria-label="Navegação principal"]').contains('a', 'Evolução').click()
-      cy.get('main').should(($main) => expect($main[0].scrollTop).to.be.greaterThan(0))
+      cy.location('pathname').should('eq', '/app/evolucao')
+      cy.contains('h1', 'Evolução').should('be.visible')
+      cy.contains('h2', 'Treinos recentes').should('be.visible')
+      cy.contains('a', 'Ver histórico').should('have.attr', 'href', '/app/historico')
+      cy.contains('a[aria-current="page"]', 'Evolução').should('be.visible')
+      cy.get('[aria-label="Navegação principal"]').contains('a', 'Início').click()
       cy.contains('button', 'Meus treinos').click()
       cy.get('[role=dialog]').should('contain.text', 'Suas fichas aparecerão aqui')
       cy.get('[role=dialog] button[aria-label=Fechar]').click()
       cy.get('[role=dialog]').should('not.exist')
-      cy.contains('button', 'Ver tudo').click()
-      cy.get('[role=dialog]').should('contain.text', 'Seu histórico aparecerá aqui')
-      cy.go('back')
-      cy.get('[role=dialog]').should('not.exist')
-      cy.focused().should('have.text', 'Ver tudo')
       cy.get('[aria-label="Navegação principal"]').contains('a', 'Início').click()
       cy.get('main').should(($main) => expect($main[0].scrollTop).to.equal(0))
       cy.document().should('equal', document)

@@ -11,7 +11,7 @@ Cadastrar, editar, consultar e pesquisar exercícios. Campos incluem nome, grupo
 Criar fichas utilizando exercícios cadastrados, organizar sua ordem e configurar séries, carga ou repetições planejadas conforme aplicável. Editar ficha sem alterar treinos anteriores. Não incluir duplicar, arquivadas ou tempo estimado no layout inicial, conforme decisão visual anterior. A regra de seleção do treino de hoje deve ser confirmada antes de inventar agenda.
 
 ### 3. Home
-Card de treino de hoje conforme fluxo aprovado, ação para iniciar e indicar/retomar treino em andamento. Usar layout e componentes aprovados (sem avatar decorativo ou usuário falso). Não criar detalhes comerciais desnecessários.
+Card de treino de hoje com ação para iniciar ou retomar o treino e ação secundária para registrar treino manualmente. Usar layout e componentes aprovados (sem avatar decorativo ou usuário falso). Não criar detalhes comerciais desnecessários.
 
 ### 4. Execução
 - Iniciar treino a partir de uma ficha cria uma sessão com snapshot dos exercícios, nomes, ordem e alvos originais.
@@ -19,16 +19,18 @@ Card de treino de hoje conforme fluxo aprovado, ação para iniciar e indicar/re
 - Registrar carga e repetições por série, permitir correções, ajustar número de séries, pular exercícios e ir livremente a outro.
 - Reordenar exercícios e incluir exercícios extras dentro da sessão atual, sem alterar a ficha de origem.
 - Sair para outra aba e retomar. Fechar/reabrir offline recupera sessão e últimas séries confirmadas.
-- Finalizar com resumo, revisão/ajuste dos registros quando permitido, persistir e mostrar histórico. Descartar requer confirmação. Não duplicar série por toque duplo ou conclusão repetida.
+- Finalizar pela ação visível durante a sessão. Quando houver séries pendentes, pedir confirmação e encerrar salvando as séries concluídas. Com todas as séries concluídas, apresentar o resumo para revisão e ajuste. A revisão congela o cronômetro. Encerrar uma sessão vazia requer confirmação e não cria registro no histórico.
 
 ### 5. Histórico e evolução
-Sessões finalizadas guardam snapshot independente. Alterar/excluir ficha ou exercício depois não muda o que foi feito. Mostrar lista, detalhes, evolução de cargas/repetições, volume e constância. Derivar métricas de registros reais, com unidade consistente; volume é soma da carga × repetições para séries compatíveis confirmadas. Registro de peso corporal sob demanda, sem check-in obrigatório.
+A aba Evolução reúne as métricas, os treinos recentes e o acesso ao histórico completo.
+
+O histórico aceita treinos lançados manualmente, com ficha opcional e duração desconhecida, e permite corrigir o registro salvo mantendo o mesmo identificador. Sessões finalizadas guardam snapshot independente. Alterar/excluir ficha ou exercício depois não muda o que foi feito. Mostrar lista, detalhes, evolução de cargas/repetições, volume e constância. Derivar métricas de registros reais, com unidade consistente; volume é soma da carga × repetições para séries compatíveis confirmadas. Registro de peso corporal sob demanda, sem check-in obrigatório.
 
 ### 6. Offline e continuidade
 Treinar sem rede após primeira preparação. Gravação durável de cada ação confirmada. Evitar sessão duplicada e informar erro de gravação. Backup/exportação e importação validada com controle de conflitos antes de ampliar uso. PC e celular têm dados independentes sem sync.
 
 ## Regras centrais
-- Uma sessão ativa por vez no MVP. Para iniciar outra, pedir retomar ou descartar com confirmação.
+- Uma sessão ativa por vez no MVP. Para iniciar outra, oferecer retomada, finalização ou descarte com confirmação.
 - Snapshot e ficha são independentes. Mudanças dentro do treino nunca alteram automaticamente a ficha.
 - Carga/repetições validadas sem confundir campo vazio com zero ou série ainda não realizada. Escolher unidades e arredondamento com responsável quando necessário.
 - Tempo total e descanso derivam de início/fim, com recuperação correta após background. Não depender de timer JS executando com app fechado.

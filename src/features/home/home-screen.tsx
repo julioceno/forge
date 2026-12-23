@@ -1,4 +1,6 @@
 import { ChartNoAxesColumnIncreasing, Dumbbell } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { Link } from 'react-router'
 import { Button } from '../../components/forge/actions/button'
 import { BottomSheet } from '../../components/forge/overlays/bottom-sheet'
 import { ListRow } from '../../components/forge/surfaces/list-row'
@@ -8,6 +10,7 @@ import { TodayWorkoutCard, type TodayWorkout } from './today-workout-card'
 type HomeProps = {
   name?: string
   workout?: TodayWorkout
+  workoutAction?: ReactNode
   progress?: HomeProgressData
   preview?: boolean
 }
@@ -20,7 +23,7 @@ function greeting(hour: number) {
   return 'Boa noite'
 }
 
-export function HomeScreen({ name, workout, progress = emptyProgress, preview }: HomeProps) {
+export function HomeScreen({ name, workout, workoutAction, progress = emptyProgress, preview }: HomeProps) {
   return (
     <div className="space-y-7 sm:space-y-9">
       <div>
@@ -30,16 +33,20 @@ export function HomeScreen({ name, workout, progress = emptyProgress, preview }:
         </h1>
         <p className="mt-1.5 text-sm text-text-secondary sm:text-base">Pronto para o treino de hoje?</p>
       </div>
-      <TodayWorkoutCard workout={workout} />
+      <TodayWorkoutCard workout={workout} action={workoutAction} />
       <section id="progresso" aria-labelledby="progresso-titulo" className="scroll-mt-3 space-y-2">
         <div className="flex items-center justify-between gap-2">
           <h2 id="progresso-titulo" className="text-xl font-bold tracking-tight sm:text-2xl">Seu progresso</h2>
-          <BottomSheet title="Seu progresso" trigger={<Button variant="ghost" className="px-1 font-semibold">Ver tudo</Button>}>
-            <HomeProgress data={progress} />
-            <p className="mt-3 text-sm text-text-secondary">
-              {preview ? 'As métricas exibidas são exemplos.' : 'Seu histórico aparecerá aqui após o primeiro treino concluído.'}
-            </p>
-          </BottomSheet>
+          {preview ? (
+            <BottomSheet title="Seu progresso" trigger={<Button variant="ghost" className="px-1 font-semibold">Ver tudo</Button>}>
+              <HomeProgress data={progress} />
+              <p className="mt-3 text-sm text-text-secondary">As métricas exibidas são exemplos.</p>
+            </BottomSheet>
+          ) : (
+            <Link to="/app/evolucao" className="tap-control inline-flex min-h-11 items-center rounded-control px-2 text-sm font-semibold text-primary active:bg-primary-muted">
+              Ver evolução
+            </Link>
+          )}
         </div>
         <HomeProgress data={progress} />
       </section>
@@ -49,7 +56,7 @@ export function HomeScreen({ name, workout, progress = emptyProgress, preview }:
           className="min-h-17" icon={<Dumbbell className="text-primary" aria-hidden="true" />}
           wrapAction={(trigger) => (
             <BottomSheet title="Meus treinos" trigger={trigger}>
-              {workout ? <p className="text-sm"><strong>{workout.name}</strong> · {workout.exerciseCount} exercícios</p>
+              {workout ? <p className="text-sm"><strong>{workout.name}</strong> · {workout.exerciseCount} {workout.exerciseCount === 1 ? 'exercício' : 'exercícios'}</p>
                 : <p className="text-sm text-text-secondary">Suas fichas aparecerão aqui quando forem cadastradas.</p>}
             </BottomSheet>
           )} />

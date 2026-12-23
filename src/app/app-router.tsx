@@ -9,7 +9,11 @@ import { RoutineDetailsScreen } from '../features/routines/routine-details-scree
 import { RoutineEditorScreen } from '../features/routines/routine-editor-screen'
 import { RoutineLibraryLayout } from '../features/routines/routine-library-layout'
 import { RoutineLibraryScreen } from '../features/routines/routine-library-screen'
-import { HomeScreen } from '../features/home/home-screen'
+import { SessionScreen } from '../features/workouts/session-screen'
+import { WorkoutEvolution } from '../features/workouts/workout-evolution'
+import { WorkoutHistory, WorkoutHistoryDetails, WorkoutRecordEditor } from '../features/workouts/workout-history'
+import { WorkoutHome } from '../features/workouts/workout-home'
+import { WorkoutProvider } from '../features/workouts/workout-provider'
 import { AppShell } from './app-shell'
 import { Splash } from './splash'
 
@@ -19,8 +23,14 @@ const Catalog = lazy(() => import('../design-system/catalog'))
 const router = createBrowserRouter(createRoutesFromElements(
   <>
     <Route path="/" element={<Splash />} />
-    <Route path="/app" element={<AppShell />}>
-      <Route index element={<HomeScreen />} />
+    <Route path="/app" element={<WorkoutProvider><AppShell /></WorkoutProvider>}>
+      <Route index element={<WorkoutHome />} />
+      <Route path="treino/:workoutExerciseId?" element={<SessionScreen />} />
+      <Route path="evolucao" element={<WorkoutEvolution />} />
+      <Route path="historico" element={<WorkoutHistory />} />
+      <Route path="historico/novo" element={<WorkoutRecordEditor />} />
+      <Route path="historico/:id" element={<WorkoutHistoryDetails />} />
+      <Route path="historico/:id/editar" element={<WorkoutRecordEditor />} />
       <Route path="exercicios" element={<ExerciseLibraryLayout />}>
         <Route index element={<ExerciseLibraryScreen />} />
         <Route path="novo" element={<ExerciseFormScreen />} />

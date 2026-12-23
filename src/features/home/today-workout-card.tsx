@@ -1,4 +1,5 @@
 import { Clock, Dumbbell, Play } from 'lucide-react'
+import type { ReactNode } from 'react'
 import dumbbell from '../../assets/home/workout-dumbbell.webp'
 import { Button } from '../../components/forge/actions/button'
 import { BottomSheet } from '../../components/forge/overlays/bottom-sheet'
@@ -10,7 +11,7 @@ export type TodayWorkout = {
   durationMinutes?: number
 }
 
-export function TodayWorkoutCard({ workout }: { workout?: TodayWorkout }) {
+export function TodayWorkoutCard({ workout, action }: { workout?: TodayWorkout; action?: ReactNode }) {
   return (
     <Card className="relative isolate overflow-hidden rounded-[1.25rem] border-forest-dark/65 bg-background p-4 sm:p-5">
       <img src={dumbbell} alt="" draggable={false} fetchPriority="high"
@@ -21,17 +22,17 @@ export function TodayWorkoutCard({ workout }: { workout?: TodayWorkout }) {
       {workout ? (
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
           {workout.durationMinutes !== undefined && <span className="flex items-center gap-1.5"><Clock className="size-4 text-text-secondary" aria-hidden="true" />~ {workout.durationMinutes} min</span>}
-          <span className="flex items-center gap-1.5"><Dumbbell className="size-4 text-text-secondary" aria-hidden="true" />{workout.exerciseCount} exercícios</span>
+          <span className="flex items-center gap-1.5"><Dumbbell className="size-4 text-text-secondary" aria-hidden="true" />{workout.exerciseCount} {workout.exerciseCount === 1 ? 'exercício' : 'exercícios'}</span>
         </div>
       ) : <p className="mt-2 max-w-56 text-sm text-text-secondary">Uma ficha cadastrada aparecerá aqui para você iniciar o treino.</p>}
       <div className="mt-6">
-        {workout ? (
+        {action ?? (workout ? (
           <BottomSheet title={workout.name}
             trigger={<Button className="w-full" icon={<Play fill="currentColor" aria-hidden="true" />}>Iniciar treino</Button>}>
             <p className="text-sm text-text-secondary">Esta ficha faz parte da prévia da tela. Aqui você pode conferir os dados do treino.</p>
-            <p className="mt-3 font-semibold">{workout.exerciseCount} exercícios{workout.durationMinutes !== undefined && ` · ~ ${workout.durationMinutes} min`}</p>
+            <p className="mt-3 font-semibold">{workout.exerciseCount} {workout.exerciseCount === 1 ? 'exercício' : 'exercícios'}{workout.durationMinutes !== undefined && ` · ~ ${workout.durationMinutes} min`}</p>
           </BottomSheet>
-        ) : <Button variant="secondary" disabled className="w-full" icon={<Play aria-hidden="true" />}>Iniciar treino</Button>}
+        ) : <Button variant="secondary" disabled className="w-full" icon={<Play aria-hidden="true" />}>Iniciar treino</Button>)}
       </div>
     </Card>
   )

@@ -8,6 +8,7 @@ import { InterfaceState } from '../../components/forge/interface/interface-state
 import { LoadingRows } from '../../components/forge/interface/loading-rows'
 import { Card } from '../../components/forge/surfaces/card'
 import { ListRow } from '../../components/forge/surfaces/list-row'
+import { StartWorkoutButton } from '../workouts/start-workout-button'
 import { RoutineActions } from './routine-actions'
 import { useRoutineLibraryScreen } from './use-routine-library-screen'
 
@@ -87,11 +88,14 @@ export function RoutineLibraryScreen() {
                     onClick={() => open(routine.id)}
                     chevron={false}
                     secondaryAction={(
-                      <RoutineActions
-                        name={routine.name}
-                        onEdit={() => open(`${routine.id}/editar`)}
-                        onDelete={(trigger) => requestDelete(routine, trigger, showConfirmation)}
-                      />
+                      <>
+                        <StartWorkoutButton routine={routine} compact />
+                        <RoutineActions
+                          name={routine.name}
+                          onEdit={() => open(`${routine.id}/editar`)}
+                          onDelete={(trigger) => requestDelete(routine, trigger, showConfirmation)}
+                        />
+                      </>
                     )}
                     description={(
                       <span className="mt-1 grid gap-1">

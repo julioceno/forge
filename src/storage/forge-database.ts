@@ -9,6 +9,10 @@ const migrations: readonly Migration[] = [
   (database) => {
     database.createObjectStore('routines', { keyPath: 'id' })
   },
+  (database) => {
+    database.createObjectStore('workoutSession')
+    database.createObjectStore('workoutHistory', { keyPath: 'id' })
+  },
 ]
 
 export class ForgeDatabase {

@@ -5,13 +5,15 @@ import { twMerge } from 'tailwind-merge'
 import { IconButton } from '../components/forge/actions/icon-button'
 import { AppHeader } from '../components/forge/navigation/app-header'
 import { BottomNavigation } from '../components/forge/navigation/bottom-navigation'
+import { ActiveWorkoutIndicator } from '../features/workouts/active-workout-indicator'
+import { RestTimerSheet } from '../features/workouts/rest-timer-sheet'
 import { useAppShell } from './use-app-shell'
 
 const mainNavigation = [
   { value: 'inicio', label: 'Início', href: '/app', icon: <House aria-hidden="true" /> },
   { value: 'exercicios', label: 'Exercícios', href: '/app/exercicios', icon: <Dumbbell aria-hidden="true" /> },
   { value: 'fichas', label: 'Fichas', href: '/app/fichas', icon: <Layers aria-hidden="true" /> },
-  { value: 'progresso', label: 'Evolução', href: '/app#progresso', icon: <ChartNoAxesColumnIncreasing aria-hidden="true" /> },
+  { value: 'progresso', label: 'Evolução', href: '/app/evolucao', icon: <ChartNoAxesColumnIncreasing aria-hidden="true" /> },
   { value: 'ajustes', label: 'Ajustes', href: '#ajustes', icon: <Settings aria-hidden="true" /> },
 ] as const
 
@@ -24,7 +26,7 @@ const previewNavigation = [
 
 export function AppShell({ children }: { children?: ReactNode }) {
   const preview = children !== undefined
-  const { notice, main, atHome, active, detail, showSettings, changePage, rememberScroll } = useAppShell(preview, mainNavigation)
+  const { notice, main, atHome, active, detail, inWorkout, showSettings, changePage, rememberScroll } = useAppShell(preview, mainNavigation)
 
   return (
     <div className="fixed inset-0 flex flex-col overflow-clip bg-background pt-[env(safe-area-inset-top)]">
@@ -32,14 +34,16 @@ export function AppShell({ children }: { children?: ReactNode }) {
         href="#conteudo-app"
         className="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:bg-background focus:p-3"
       >Ir para o conteúdo</a>
-      <div id="ajustes" className="z-10 mx-auto w-full max-w-xl shrink-0 px-4 sm:px-6">
+      <div id="ajustes" className="relative z-10 mx-auto w-full max-w-xl shrink-0 px-4 sm:px-6">
         <AppHeader
           variant="app"
-          className="min-h-17 rounded-none border-0 bg-background px-0 [&_img]:ml-0"
+          className={twMerge('min-h-17 rounded-none border-0 bg-background px-0 [&_img]:ml-0', inWorkout && '[&_img]:invisible')}
           actions={atHome && <IconButton variant="secondary" className="rounded-full border-primary/30 bg-primary-muted text-primary"
             aria-label="Abrir ajustes" icon={<Settings aria-hidden="true" />} onClick={showSettings} />}
         />
+        {!preview && <ActiveWorkoutIndicator />}
       </div>
+      {!preview && <div className="mx-auto flex w-full max-w-xl justify-end px-4 empty:hidden"><RestTimerSheet insideWorkout={inWorkout} /></div>}
       <main
         ref={main}
         id="conteudo-app"

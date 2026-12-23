@@ -9,9 +9,15 @@ export function useAppShell(preview: boolean, navigation: readonly { value: stri
   const positions = useRef(new Map<string, number>())
   const inExercises = location.pathname.startsWith('/app/exercicios')
   const inRoutines = location.pathname.startsWith('/app/fichas')
-  const atHome = !inExercises && !inRoutines
-  const active = inExercises ? 'exercicios' : inRoutines ? 'fichas' : 'inicio'
-  const detail = !atHome && location.pathname.replace(/\/$/, '') !== `/app/${active}`
+  const inWorkout = location.pathname.startsWith('/app/treino')
+  const inHistory = location.pathname.startsWith('/app/historico')
+  const inEvolution = location.pathname.startsWith('/app/evolucao')
+  const atHome = !inExercises && !inRoutines && !inWorkout && !inHistory && !inEvolution
+  const active = inExercises ? 'exercicios' : inRoutines ? 'fichas' : inEvolution || inHistory ? 'progresso' : 'inicio'
+  const path = location.pathname.replace(/\/$/, '')
+  const detail = inWorkout
+    || (inHistory && path !== '/app/historico')
+    || ((inExercises || inRoutines) && path !== `/app/${active}`)
 
   useLayoutEffect(() => {
     if (!main.current) return
@@ -35,12 +41,12 @@ export function useAppShell(preview: boolean, navigation: readonly { value: stri
       return
     }
     setNotice('')
-    if (preview || (atHome && (destination === 'inicio' || destination === 'progresso'))) {
+    if (preview || (atHome && destination === 'inicio')) {
       document.getElementById(destination)?.scrollIntoView({ block: 'start' })
       return
     }
-    if (destination === active) {
-      document.getElementById('inicio')?.scrollIntoView({ block: 'start' })
+    if (destination === active && !inHistory) {
+      main.current?.scrollTo({ top: 0 })
       return
     }
     const item = navigation.find(({ value }) => value === destination)
@@ -51,5 +57,5 @@ export function useAppShell(preview: boolean, navigation: readonly { value: stri
     if (!detail) positions.current.set(location.pathname, event.currentTarget.scrollTop)
   }
 
-  return { notice, main, atHome, active, detail, showSettings, changePage, rememberScroll }
+  return { notice, main, atHome, active, detail, inWorkout, showSettings, changePage, rememberScroll }
 }

@@ -10,7 +10,7 @@ type InputProps = ComponentProps<'input'> & FieldDetails & {
 }
 
 export function Input({
-  id, label, error, hideLabel, kind = 'text', unit, integer, className, 'aria-describedby': description, ...props
+  id, label, error, hideLabel, kind = 'text', type, unit, integer, className, 'aria-describedby': description, ...props
 }: InputProps) {
   const fieldId = useId()
   id ??= fieldId
@@ -19,7 +19,7 @@ export function Input({
     <Field id={id} label={label} error={error} hideLabel={hideLabel}>
       <div className="relative">
         {kind === 'search' && <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-text-secondary" />}
-        <input {...props} id={id} type={kind === 'number' ? 'text' : kind}
+        <input {...props} id={id} type={type ?? (kind === 'number' ? 'text' : kind)}
           inputMode={kind === 'number' ? (integer ? 'numeric' : 'decimal') : props.inputMode}
           aria-invalid={error ? true : props['aria-invalid']}
           aria-describedby={[description, error && `${id}-error`].filter(Boolean).join(' ') || undefined}

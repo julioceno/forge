@@ -3,7 +3,7 @@ import { Dialog } from 'radix-ui'
 import { useEffect, useId, useRef, useState, type PointerEvent, type ReactElement, type ReactNode } from 'react'
 import { IconButton } from '../actions/icon-button'
 
-type SheetContent = ReactNode | ((finish: () => void) => ReactNode)
+type SheetContent = ReactNode | ((finish: () => void, finishThen: (action: () => void) => void) => ReactNode)
 
 type BottomSheetProps = {
   trigger: ReactElement
@@ -23,6 +23,7 @@ export function BottomSheet({ trigger, title, description, children, footer, con
   const start = useRef<number | null>(null)
   const closing = useRef(false)
   const openRef = useRef(false)
+  const afterClose = useRef<(() => void) | undefined>(undefined)
 
   useEffect(() => {
     function onPop(event: PopStateEvent) {
@@ -34,6 +35,11 @@ export function BottomSheet({ trigger, title, description, children, footer, con
       closing.current = false
       openRef.current = nextOpen
       setOpen(nextOpen)
+      if (!nextOpen && afterClose.current) {
+        const action = afterClose.current
+        afterClose.current = undefined
+        queueMicrotask(action)
+      }
     }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
@@ -61,6 +67,15 @@ export function BottomSheet({ trigger, title, description, children, footer, con
   }
 
   const finish = () => changeOpen(false, true)
+  function finishThen(action: () => void) {
+    if (window.history.state?.[historyKey] === id) {
+      afterClose.current = action
+      finish()
+    } else {
+      finish()
+      action()
+    }
+  }
   return (
     <Dialog.Root open={open} onOpenChange={changeOpen}>
       <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>
@@ -93,10 +108,10 @@ export function BottomSheet({ trigger, title, description, children, footer, con
             </Dialog.Close>
           </div>
           <div className="min-h-0 overflow-y-auto overscroll-contain px-4 pt-0.5 pb-4 sm:px-5">
-            {typeof children === 'function' ? children(finish) : children}
+            {typeof children === 'function' ? children(finish, finishThen) : children}
           </div>
           {footer && <div className="shrink-0 border-t border-border px-4 pt-3 pb-4 sm:px-5">
-            {typeof footer === 'function' ? footer(finish) : footer}
+            {typeof footer === 'function' ? footer(finish, finishThen) : footer}
           </div>}
         </Dialog.Content>
       </Dialog.Portal>
