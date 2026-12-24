@@ -1,23 +1,17 @@
+import { Button } from '../../../components/forge/actions/button'
+import { ConfirmationDialog } from '../../../components/forge/feedback/confirmation-dialog'
 import { ChevronLeft } from 'lucide-react'
-import { useLocation, useNavigate, useParams } from 'react-router'
 import { IconButton } from '../../../components/forge/actions/icon-button'
 import { EquipmentIcon } from '../../../components/forge/exercise/equipment-icon'
 import { LoadingRows } from '../../../components/forge/interface/loading-rows'
 import { InterfaceState } from '../../../components/forge/interface/interface-state'
 import { Card } from '../../../components/forge/surfaces/card'
 import { IconTile } from '../../../components/forge/surfaces/icon-tile'
-import { useExerciseLibrary } from '../hooks/use-exercise-library'
+
+import { useExerciseDetailsScreen } from './use-exercise-details-screen'
 
 export function ExerciseDetailsScreen() {
-  const { exerciseId } = useParams()
-  const { exercises, status, retry } = useExerciseLibrary()
-  const navigate = useNavigate()
-  const location = useLocation()
-  const exercise = exercises.find((item) => item.id === exerciseId)
-  function back() {
-    if (location.state?.fromExerciseList) void navigate(-1)
-    else void navigate('/app/exercicios', { replace: true })
-  }
+  const { exercise, status, retry, back, deleteError, deleteExercise } = useExerciseDetailsScreen()
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
@@ -35,6 +29,11 @@ export function ExerciseDetailsScreen() {
           description="Tente novamente." action={{ label: 'Tentar novamente', onClick: retry }} />
           : <InterfaceState variant="empty" title="Exercício não encontrado" description="Consulte os exercícios disponíveis na biblioteca."
             action={{ label: 'Voltar à biblioteca', onClick: back }} />}
+      {exercise && <ConfirmationDialog
+        title="Excluir exercício?" description="O exercício será removido da biblioteca."
+        destructive confirmLabel="Excluir" errorMessage={deleteError || 'Não foi possível excluir o exercício.'}
+        trigger={<Button variant="destructive">Excluir exercício</Button>}
+        onConfirm={deleteExercise} />}
     </div>
   )
 }

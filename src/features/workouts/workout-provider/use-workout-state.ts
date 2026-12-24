@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { readExercises } from '../../../storage/exercise-library'
 import { readRoutines } from '../../../storage/routine-library'
-import { readWorkoutData, writeSession, writeWorkoutRecord } from '../../../storage/workout-library'
+import { deleteWorkoutRecord, readWorkoutData, writeSession, writeWorkoutRecord } from '../../../storage/workout-library'
 import type { RegisteredExercise } from '../../exercises/exercise-schema'
 import type { Routine } from '../../routines/routine-schema'
 import { elapsedTime, makeWorkout, realizedRecord, type Session, type WorkoutRecord } from '../workout-model'
@@ -139,9 +139,14 @@ export function useWorkoutState() {
     })
   }
 
+  async function removeRecord(id: string) {
+    await deleteWorkoutRecord(id)
+    setHistory((items) => items.filter((item) => item.id !== id))
+  }
+
   function retry() {
     void (ready ? flush() : initialize()).catch(() => setError('Não foi possível salvar ou recuperar o treino.'))
   }
 
-  return { session, history, exercises, routines, ready, busy, error, start, close, update, saveRecord, retry, refreshLibrary }
+  return { session, history, exercises, routines, ready, busy, error, start, close, update, saveRecord, removeRecord, retry, refreshLibrary }
 }

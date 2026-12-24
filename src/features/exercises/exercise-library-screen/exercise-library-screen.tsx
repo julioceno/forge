@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router'
 import { Plus, Search } from 'lucide-react'
 import { Button } from '../../../components/forge/actions/button'
 import { EquipmentIcon } from '../../../components/forge/exercise/equipment-icon'
@@ -10,6 +11,7 @@ import { ExerciseSearch } from '../exercise-search/exercise-search'
 import { useExerciseLibraryScreen } from './use-exercise-library-screen'
 
 export function ExerciseLibraryScreen() {
+  const location = useLocation()
   const {
     exercises, status, retry, savedId, dismissSaved, query, group, shown, filter,
     openExercise, clearFilters,
@@ -21,6 +23,7 @@ export function ExerciseLibraryScreen() {
         <h1 className="text-3xl font-bold tracking-tight">Exercícios</h1>
         <p className="mt-1.5 text-sm text-text-secondary">Biblioteca de exercícios da Forge.</p>
       </div>
+      {location.state?.exerciseDeleted && <FeedbackBanner variant="success" title="Exercício excluído com sucesso" />}
       {savedId && <FeedbackBanner variant="success" title="Exercício salvo com sucesso" onClose={dismissSaved} />}
       <ExerciseSearch
         query={query}

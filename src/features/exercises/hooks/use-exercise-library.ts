@@ -6,6 +6,7 @@ type ExerciseLibrary = {
   status: 'loading' | 'ready' | 'error'
   retry: () => void
   create: (input: ExerciseInput) => Promise<RegisteredExercise>
+  remove: (id: string) => Promise<void>
   savedId?: string
   dismissSaved: () => void
 }

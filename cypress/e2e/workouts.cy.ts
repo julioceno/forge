@@ -111,6 +111,28 @@ describe('US-003 — execução e histórico de treino', () => {
     button('Supino').should('contain', 'Pulado')
   })
 
+  it('impede excluir exercício vinculado e exclui treino do histórico preservando a ficha', () => {
+    cy.visit('/app/exercicios')
+    button('Supino').click()
+    button('Excluir exercício').click()
+    cy.get('[role="alertdialog"]').contains('button', 'Excluir').click()
+    cy.contains('Este exercício está vinculado a uma ficha').should('be.visible')
+    cy.get('[role="alertdialog"]').contains('button', 'Cancelar').click()
+
+    cy.visit('/app')
+    button('Iniciar treino').click()
+    button('Supino').click()
+    cy.get('[aria-label="Concluir série 1"]').click()
+    button('Finalizar treino').click()
+    button('Finalizar mesmo assim').click()
+    button('Excluir treino').click()
+    cy.get('[role="alertdialog"]').contains('button', 'Excluir').click()
+    cy.contains('Treino excluído com sucesso').should('be.visible')
+    cy.contains('Nenhum treino registrado.').should('be.visible')
+    cy.visit('/app/fichas/push')
+    cy.contains('Supino').should('be.visible')
+  })
+
   it('salva cargas e repetições diferentes por série e finaliza a sessão pela ação visível', () => {
     cy.visit('/app/fichas/push')
     button('Iniciar treino').click()

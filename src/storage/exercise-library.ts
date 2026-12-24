@@ -47,3 +47,28 @@ export async function saveExercise(input: ExerciseInput): Promise<RegisteredExer
     db.close()
   }
 }
+
+export class ExerciseInRoutineError extends Error {}
+
+export async function deleteExercise(id: string): Promise<void> {
+  const db = await ForgeDatabase.open()
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const transaction = db.transaction(['exercises', 'routines'], 'readwrite')
+      let error: Error | undefined
+      const request = transaction.objectStore('routines').getAll()
+      request.onsuccess = () => {
+        if (request.result.some((routine) => routine.exercises.some((item: { exerciseId: string }) => item.exerciseId === id))) {
+          error = new ExerciseInRoutineError()
+          transaction.abort()
+          return
+        }
+        transaction.objectStore('exercises').delete(id)
+      }
+      transaction.oncomplete = () => resolve()
+      transaction.onabort = () => reject(error ?? transaction.error)
+    })
+  } finally {
+    db.close()
+  }
+}

@@ -79,3 +79,10 @@ export function writeWorkoutRecord(record: WorkoutRecord, editing: boolean) {
     }
   })
 }
+
+export function deleteWorkoutRecord(id: string) {
+  return transact<void>([historyStore], 'readwrite', (transaction, result) => {
+    transaction.objectStore(historyStore).delete(id)
+    result()
+  })
+}

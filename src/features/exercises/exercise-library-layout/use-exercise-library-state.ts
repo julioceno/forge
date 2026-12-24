@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { readExercises, saveExercise } from '../../../storage/exercise-library'
+import { deleteExercise, readExercises, saveExercise } from '../../../storage/exercise-library'
 import type { ExerciseInput, RegisteredExercise } from '../exercise-schema'
 
 type ExerciseLibrary = {
@@ -7,6 +7,7 @@ type ExerciseLibrary = {
   status: 'loading' | 'ready' | 'error'
   retry: () => void
   create: (input: ExerciseInput) => Promise<RegisteredExercise>
+  remove: (id: string) => Promise<void>
   savedId?: string
   dismissSaved: () => void
 }
@@ -39,8 +40,13 @@ export function useExerciseLibraryState() {
     return exercise
   }
 
+  async function remove(id: string) {
+    await deleteExercise(id)
+    setExercises((items) => items.filter((item) => item.id !== id))
+  }
+
   const value: ExerciseLibrary = {
-    exercises, status, create, savedId,
+    exercises, status, create, remove, savedId,
     retry: () => { setStatus('loading'); setRevision((current) => current + 1) },
     dismissSaved: () => setSavedId(undefined),
   }
