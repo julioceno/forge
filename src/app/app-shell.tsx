@@ -5,8 +5,8 @@ import { twMerge } from 'tailwind-merge'
 import { IconButton } from '../components/forge/actions/icon-button'
 import { AppHeader } from '../components/forge/navigation/app-header'
 import { BottomNavigation } from '../components/forge/navigation/bottom-navigation'
-import { ActiveWorkoutIndicator } from '../features/workouts/active-workout-indicator'
-import { RestTimerSheet } from '../features/workouts/rest-timer-sheet'
+import { ActiveWorkoutIndicator } from '../features/workouts/active-workout-indicator/active-workout-indicator'
+import { RestTimerSheet } from '../features/workouts/rest-timer-sheet/rest-timer-sheet'
 import { useAppShell } from './use-app-shell'
 
 const mainNavigation = [

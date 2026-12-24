@@ -5,7 +5,7 @@ import { InterfaceState } from '../../components/forge/interface/interface-state
 import { LoadingRows } from '../../components/forge/interface/loading-rows'
 import { Card } from '../../components/forge/surfaces/card'
 import { IconTile } from '../../components/forge/surfaces/icon-tile'
-import { StartWorkoutButton } from '../workouts/start-workout-button'
+import { StartWorkoutButton } from '../workouts/start-workout-button/start-workout-button'
 import { useRoutineDetails } from './use-routine-details'
 
 export function RoutineDetailsScreen() {

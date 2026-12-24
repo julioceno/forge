@@ -8,7 +8,7 @@ import { InterfaceState } from '../../components/forge/interface/interface-state
 import { LoadingRows } from '../../components/forge/interface/loading-rows'
 import { Card } from '../../components/forge/surfaces/card'
 import { ListRow } from '../../components/forge/surfaces/list-row'
-import { StartWorkoutButton } from '../workouts/start-workout-button'
+import { StartWorkoutButton } from '../workouts/start-workout-button/start-workout-button'
 import { RoutineActions } from './routine-actions'
 import { useRoutineLibraryScreen } from './use-routine-library-screen'
 

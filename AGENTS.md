@@ -10,6 +10,7 @@ O usuário deve conseguir instalar o Forge, abrir pelo ícone, navegar, registra
 - Use dois espaços por nível de indentação. Em JSX multilinha, alinhe as propriedades, os filhos e o fechamento da tag de acordo com o nível de aninhamento.
 - Extraia a lógica de componentes React para hooks dedicados quando houver estado, efeitos, navegação ou regras de negócio. Deixe no JSX a renderização e a ligação dos eventos aos handlers.
 - Mantenha cada componente React em seu próprio arquivo e cada hook em seu próprio arquivo. Não coloque hooks e componentes no mesmo arquivo.
+- Organize componentes em pastas por contexto, junto dos hooks usados apenas por eles. Mantenha hooks compartilhados na pasta `hooks` da feature e hooks usados por mais de uma feature em uma pasta comum.
 - Centralize a conexão IndexedDB em `ForgeDatabase`. Para alterar o esquema, acrescente uma migração ao final da lista em `src/storage/forge-database.ts` e preserve a ordem e o conteúdo das migrações já publicadas.
 - Não implemente funcionalidades fora da tarefa. Inspecione o código antes de alterar; preserve o que já funciona. Não refatore por preferência pessoal.
 - Use a documentação como contexto, não como processo burocrático. Leia o documento relevante e altere-o apenas quando uma decisão duradoura realmente mudar.
