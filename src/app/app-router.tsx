@@ -10,7 +10,12 @@ import { RoutineEditorScreen } from '../features/routines/routine-editor-screen/
 import { RoutineLibraryLayout } from '../features/routines/routine-library-layout/routine-library-layout'
 import { RoutineLibraryScreen } from '../features/routines/routine-library-screen/routine-library-screen'
 import { SessionScreen } from '../features/workouts/session-screen/session-screen'
-import { WorkoutEvolution } from '../features/workouts/workout-evolution/workout-evolution'
+import { EvolutionHome } from '../features/evolution/evolution-home/evolution-home'
+import { ExerciseEvolution } from '../features/evolution/exercise-evolution/exercise-evolution'
+import { Consistency } from '../features/evolution/consistency/consistency'
+import { MuscleDistribution } from '../features/evolution/muscle-distribution/muscle-distribution'
+import { PersonalRecords } from '../features/evolution/personal-records/personal-records'
+import { BodyWeightScreen } from '../features/evolution/body-weight/body-weight'
 import { WorkoutHistory } from '../features/workouts/workout-history/workout-history'
 import { WorkoutHistoryDetails } from '../features/workouts/workout-history-details/workout-history-details'
 import { WorkoutRecordEditor } from '../features/workouts/workout-record-editor/workout-record-editor'
@@ -28,7 +33,12 @@ const router = createBrowserRouter(createRoutesFromElements(
     <Route path="/app" element={<WorkoutProvider><AppShell /></WorkoutProvider>}>
       <Route index element={<WorkoutHome />} />
       <Route path="treino/:workoutExerciseId?" element={<SessionScreen />} />
-      <Route path="evolucao" element={<WorkoutEvolution />} />
+      <Route path="evolucao" element={<EvolutionHome />} />
+      <Route path="evolucao/exercicio/:exerciseId" element={<ExerciseEvolution />} />
+      <Route path="evolucao/constancia" element={<Consistency />} />
+      <Route path="evolucao/distribuicao" element={<MuscleDistribution />} />
+      <Route path="evolucao/recordes" element={<PersonalRecords />} />
+      <Route path="evolucao/peso" element={<BodyWeightScreen />} />
       <Route path="historico" element={<WorkoutHistory />} />
       <Route path="historico/novo" element={<WorkoutRecordEditor />} />
       <Route path="historico/:id" element={<WorkoutHistoryDetails />} />

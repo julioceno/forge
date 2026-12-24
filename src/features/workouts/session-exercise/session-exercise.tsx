@@ -1,4 +1,8 @@
 import { ChevronRight, CircleCheck } from 'lucide-react'
+import { Link } from 'react-router'
+import { PreviousWorkoutSummary } from '../../../components/forge/analytics/previous-workout-summary'
+import { useWorkout } from '../hooks/use-workout'
+import { validHistory } from '../../evolution/model/analytics'
 import { Button } from '../../../components/forge/actions/button'
 import { EquipmentIcon } from '../../../components/forge/exercise/equipment-icon'
 import { IconTile } from '../../../components/forge/surfaces/icon-tile'
@@ -11,7 +15,12 @@ type Screen = ReturnType<typeof useSessionScreen>
 
 export function SessionExercise({ state }: { state: Screen }) {
   const { exercise, next, previous, open, overview, remove, replace, change } = state
+  const { history } = useWorkout()
   if (!exercise) return null
+  const previousWorkout = validHistory(history).toReversed().find((record) =>
+    record.exercises.some((item) => item.exerciseId === exercise.exerciseId))
+  const previousExercise = previousWorkout?.exercises.find((item) => item.exerciseId === exercise.exerciseId)
+  const previousSets = previousExercise?.sets.filter((set) => set.done) ?? []
   return (
     <div className="grid gap-4">
       <div className="flex items-center gap-3">
@@ -26,6 +35,16 @@ export function SessionExercise({ state }: { state: Screen }) {
           <CircleCheck size={20} aria-hidden="true" /> Exercício concluído
         </p>
       )}
+      {previousSets.length > 0 && <PreviousWorkoutSummary summary={`${previousSets[0].weightKg === undefined ? 'Sem carga' : `${previousSets[0].weightKg} kg`} · ${previousSets[0].reps} repetições`}>
+        <div className="space-y-2">
+          {previousSets.map((set, index) => <p key={set.id} className="text-sm">
+            Série {index + 1} · {set.weightKg === undefined ? 'Sem carga' : `${set.weightKg} kg`} · {set.reps} repetições
+          </p>)}
+          <Link to={`/app/evolucao/exercicio/${exercise.exerciseId}`} className="inline-flex min-h-11 items-center text-sm text-primary">
+            Ver evolução completa
+          </Link>
+        </div>
+      </PreviousWorkoutSummary>}
       <WorkoutSetEditor key={exercise.id} exercise={exercise} onChange={change} />
       <WorkoutExerciseActions exercise={exercise} onChange={change} canSkip onRemove={() => remove(exercise.id)}
         onReplace={(item) => replace(exercise.id, item)} />

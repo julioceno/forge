@@ -4,6 +4,9 @@ import { Link } from 'react-router'
 import { Button } from '../../../components/forge/actions/button'
 import { BottomSheet } from '../../../components/forge/overlays/bottom-sheet'
 import { ListRow } from '../../../components/forge/surfaces/list-row'
+import { WeeklyActivity } from '../../../components/forge/analytics/weekly-activity'
+import { personalRecords, weeklyStats, localDay } from '../../evolution/model/analytics'
+import type { WorkoutRecord } from '../../workouts/workout-model'
 import { HomeProgress, type HomeProgressData } from '../home-progress/home-progress'
 import { TodayWorkoutCard, type TodayWorkout } from '../today-workout-card/today-workout-card'
 
@@ -13,6 +16,7 @@ type HomeProps = {
   workoutAction?: ReactNode
   progress?: HomeProgressData
   preview?: boolean
+  history?: WorkoutRecord[]
 }
 
 const emptyProgress = { monthlyWorkouts: 0, streakDays: 0 }
@@ -23,7 +27,14 @@ function greeting(hour: number) {
   return 'Boa noite'
 }
 
-export function HomeScreen({ name, workout, workoutAction, progress = emptyProgress, preview }: HomeProps) {
+export function HomeScreen({ name, workout, workoutAction, progress = emptyProgress, preview, history }: HomeProps) {
+  const stats = history ? weeklyStats(history) : undefined
+  const latestRecord = history ? personalRecords(history)[0] : undefined
+  const now = new Date()
+  const days = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'].map((name, index) => {
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getDay() + 6) % 7 + index)
+    return { name, label: name[0], active: stats?.days.has(localDay(day.getTime())) ?? false }
+  })
   return (
     <div className="space-y-7 sm:space-y-9">
       <div>
@@ -49,6 +60,10 @@ export function HomeScreen({ name, workout, workoutAction, progress = emptyProgr
           )}
         </div>
         <HomeProgress data={progress} />
+        {stats && <Link to="/app/evolucao/constancia" className="block"><WeeklyActivity total={stats.thisWeek} days={days} /></Link>}
+        {stats && stats.current > 0 && <p className="text-xs text-text-secondary">{stats.current} semanas de constância</p>}
+        {latestRecord && <Link to={`/app/evolucao/exercicio/${latestRecord.exerciseId}`}
+          className="block text-xs text-primary">Último recorde · {latestRecord.name} · {latestRecord.kind}</Link>}
       </section>
       <section id="treinos" aria-labelledby="treinos-titulo" className="scroll-mt-3 space-y-3">
         <h2 id="treinos-titulo" className="text-xl font-bold tracking-tight sm:text-2xl">Treinos</h2>

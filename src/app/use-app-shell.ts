@@ -17,6 +17,7 @@ export function useAppShell(preview: boolean, navigation: readonly { value: stri
   const path = location.pathname.replace(/\/$/, '')
   const detail = inWorkout
     || (inHistory && path !== '/app/historico')
+    || (inEvolution && path !== '/app/evolucao')
     || ((inExercises || inRoutines) && path !== `/app/${active}`)
 
   useLayoutEffect(() => {
