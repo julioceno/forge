@@ -4,7 +4,6 @@ import { Link } from 'react-router'
 import { Button } from '../../../components/forge/actions/button'
 import { IconButton } from '../../../components/forge/actions/icon-button'
 import { LoadingRows } from '../../../components/forge/interface/loading-rows'
-import { BottomSheet } from '../../../components/forge/overlays/bottom-sheet'
 import { useSessionScreen } from '../hooks/use-session-screen'
 import { SessionMenu } from '../session-menu/session-menu'
 import { SessionOverview } from '../session-overview/session-overview'
@@ -26,17 +25,7 @@ export function SessionScreen() {
         {exercise && view !== 'pause' ? (
           <IconButton variant="ghost" aria-label="Visão geral" icon={<ChevronLeft aria-hidden="true" />} onClick={overview} />
         ) : (
-          <BottomSheet title="Sair do treino" trigger={
-            <IconButton variant="ghost" aria-label="Sair do treino" icon={<ChevronLeft aria-hidden="true" />} />
-          }>
-            {(finish, finishThen) => (
-              <div className="grid gap-2">
-                <Button onClick={finish}>Continuar no treino</Button>
-                <Button variant="secondary" onClick={() => finishThen(() => exit(false))}>Sair mantendo o treino</Button>
-                <Button variant="secondary" onClick={() => finishThen(() => exit(true))}>Pausar e sair</Button>
-              </div>
-            )}
-          </BottomSheet>
+          <IconButton variant="ghost" aria-label="Sair do treino" icon={<ChevronLeft aria-hidden="true" />} onClick={() => exit(false)} />
         )}
         {view !== 'review' && <SessionMenu state={state} />}
       </div>
