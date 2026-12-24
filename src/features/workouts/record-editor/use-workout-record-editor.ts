@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useRef, useState } from 'react'
+import { useBeforeUnload, useBlocker, useNavigate } from 'react-router'
 import type { RegisteredExercise } from '../../exercises/exercise-schema'
 import { makeWorkout, moveExercise, snapshotExercise, updateExercise, workoutTotals, type WorkoutExercise, type WorkoutRecord } from '../workout-model'
 import { useWorkout } from '../hooks/use-workout'
@@ -7,12 +7,24 @@ import { useWorkout } from '../hooks/use-workout'
 export function useWorkoutRecordEditor(record?: WorkoutRecord) {
   const { saveRecord, routines, busy, refreshLibrary } = useWorkout()
   const navigate = useNavigate()
+  const committed = useRef(false)
+  const initial = useRef({ date: localDate(record?.performedAt ?? Date.now()), clock: record && !record.dateOnly ? localTime(record.performedAt) : '', duration: record?.duration === undefined ? '' : String(record.duration / 60000) })
   const [draft, setDraft] = useState<WorkoutRecord>(() => record ?? { ...makeWorkout([]), origin: 'manual', dateOnly: true })
   const [selected, setSelected] = useState<string>()
   const [clock, setClock] = useState(() => record && !record.dateOnly ? localTime(record.performedAt) : '')
   const [duration, setDuration] = useState(record?.duration === undefined ? '' : String(record.duration / 60000))
   const [date, setDate] = useState(() => localDate(draft.performedAt))
   const [error, setError] = useState('')
+  const dirty = draft !== record && (Boolean(record) || Boolean(draft.name || draft.exercises.length || draft.notes))
+    || date !== initial.current.date || clock !== initial.current.clock || duration !== initial.current.duration
+  const blocker = useBlocker(({ currentLocation, nextLocation }) =>
+    dirty && !committed.current && currentLocation.pathname !== nextLocation.pathname)
+  useBeforeUnload((event) => {
+    if (dirty && !committed.current) {
+      event.preventDefault()
+      event.returnValue = true
+    }
+  })
   const exercise = draft.exercises.find(({ id }) => id === selected)
 
   function patch(values: Partial<WorkoutRecord>) {
@@ -63,11 +75,15 @@ export function useWorkoutRecordEditor(record?: WorkoutRecord) {
     const id = await saveRecord({
       ...draft, performedAt, dateOnly: !clock, duration: duration.trim() === '' ? undefined : Math.round(minutes * 60000),
     }, Boolean(record))
+    if (id) committed.current = true
     if (id) void navigate(`/app/historico/${id}?salvo=1`, { replace: true })
   }
 
   return {
-    draft, exercise, routines, busy, clock, date, duration, error, patch, setSelected, setDate, setClock, setDuration,
+    draft, exercise, routines, discardOpen: blocker.state === 'blocked',
+    keepEditing: () => { if (blocker.state === 'blocked') blocker.reset() },
+    discardChanges: () => { if (blocker.state === 'blocked') blocker.proceed() },
+    close: () => void navigate(record ? `/app/historico/${record.id}` : '/app/historico'), busy, clock, date, duration, error, patch, setSelected, setDate, setClock, setDuration,
     useRoutine, add, change, remove, replace, submit,
     canSave: Boolean(draft.name.trim() && workoutTotals(draft.exercises).sets && date),
     move: (from: number, to: number) => setDraft((value) => moveExercise(value, from, to)),

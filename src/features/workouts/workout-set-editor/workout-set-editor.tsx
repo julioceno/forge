@@ -8,9 +8,10 @@ import { Card } from '../../../components/forge/surfaces/card'
 import { useSetEditor } from './use-set-editor'
 import { completed, type WorkoutExercise } from '../workout-model'
 
-export function WorkoutSetEditor({ exercise, onChange }: {
+export function WorkoutSetEditor({ exercise, onChange, inline = false }: {
   exercise: WorkoutExercise
   onChange: (exercise: WorkoutExercise) => void
+  inline?: boolean
 }) {
   const editor = useSetEditor(exercise, onChange)
   const { current, select, expanded, setExpanded, changeSet, changeWeight, changeReps, toggle, remove, add, redo } = editor
@@ -23,6 +24,24 @@ export function WorkoutSetEditor({ exercise, onChange }: {
           const selected = current?.id === set.id
           const label = `Série ${number}`
           const weight = set.weightKg?.toLocaleString('pt-BR')
+          if (inline) return (
+            <li key={set.id}>
+              <Card className="flex flex-wrap items-center gap-2 p-2">
+                <span className="w-full px-1 text-xs font-semibold text-text-secondary">Série {number}</span>
+                <Input label={`Carga da série ${number} (kg)`} hideLabel kind="number" unit="kg"
+                  className="w-24" defaultValue={set.weightKg === undefined ? '' : String(set.weightKg).replace('.', ',')}
+                  onChange={(event) => changeWeight(set.id, event.target.value)} />
+                <Input label={`Repetições da série ${number}`} hideLabel kind="number" integer unit="reps"
+                  className="w-24" defaultValue={set.reps} onChange={(event) => changeReps(set.id, event.target.value)} />
+                <IconButton variant="secondary" className={set.done ? 'text-primary' : 'text-text-secondary'}
+                  aria-label={`${set.done ? 'Desmarcar' : 'Concluir'} série ${number}`}
+                  icon={set.done ? <Check aria-hidden="true" /> : <Circle aria-hidden="true" />} onClick={() => toggle(set)} />
+                <ConfirmationDialog title={`Remover série ${number}?`} description="O registro desta série será removido."
+                  destructive confirmLabel="Remover" onConfirm={() => remove(set.id)}
+                  trigger={<IconButton variant="ghost" aria-label={`Remover série ${number}`} icon={<Trash2 aria-hidden="true" />} />} />
+              </Card>
+            </li>
+          )
           return (
             <li key={set.id}>
               <Card className={`grid gap-2 p-2 ${selected ? 'border-primary bg-primary-muted' : ''}`}>
