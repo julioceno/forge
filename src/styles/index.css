@@ -77,3 +77,28 @@ body:has([data-forge-app]) :where(input, textarea, [contenteditable]:read-write,
 @keyframes forge-slide-out { from { transform: translateY(0); } to { transform: translateY(100%); } }
 @keyframes forge-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes forge-fade-out { from { opacity: 1; } to { opacity: 0; } }
+
+/* The application owns scrolling; keep browser edge gestures outside its shell. */
+body:has([data-forge-app]) {
+  overscroll-behavior: none;
+}
+
+[data-forge-app] {
+  touch-action: pan-x pan-y;
+  overscroll-behavior: none;
+}
+
+[data-forge-app] :is(input, textarea, select, [contenteditable]:not([contenteditable="false"])) {
+  -webkit-touch-callout: default;
+  -webkit-user-select: text;
+  user-select: text;
+  touch-action: auto;
+}
+
+@supports (-webkit-touch-callout: none) {
+  @media (pointer: coarse) {
+    [data-forge-app] :is(input, textarea, select) {
+      font-size: max(16px, 1em);
+    }
+  }
+}

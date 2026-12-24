@@ -8,6 +8,7 @@ import { BottomNavigation } from '../components/forge/navigation/bottom-navigati
 import { ActiveWorkoutIndicator } from '../features/workouts/active-workout-indicator/active-workout-indicator'
 import { RestTimerSheet } from '../features/workouts/rest-timer-sheet/rest-timer-sheet'
 import { useAppShell } from './use-app-shell'
+import { useNativeAppBehavior } from './use-native-app-behavior'
 
 const mainNavigation = [
   { value: 'inicio', label: 'Início', href: '/app', icon: <House aria-hidden="true" /> },
@@ -26,10 +27,11 @@ const previewNavigation = [
 
 export function AppShell({ children }: { children?: ReactNode }) {
   const preview = children !== undefined
+  const appBehavior = useNativeAppBehavior(!preview)
   const { notice, main, atHome, active, detail, inWorkout, showSettings, changePage, rememberScroll } = useAppShell(preview, mainNavigation)
 
   return (
-    <div data-forge-app className="fixed inset-0 flex flex-col overflow-clip bg-background pt-[env(safe-area-inset-top)]">
+    <div ref={appBehavior} data-forge-app={preview ? undefined : true} className="fixed inset-0 flex flex-col overflow-clip bg-background pt-[env(safe-area-inset-top)]">
       <a
         href="#conteudo-app"
         className="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:bg-background focus:p-3"
