@@ -24,12 +24,13 @@ import { WorkoutProvider } from '../features/workouts/workout-provider/workout-p
 import { AppShell } from './app-shell'
 import { Splash } from './splash'
 
+const LandingPage = lazy(() => import('../features/landing/landing-page'))
 const HomePreview = lazy(() => import('../design-system/home-preview'))
 const Catalog = lazy(() => import('../design-system/catalog'))
 
 const router = createBrowserRouter(createRoutesFromElements(
   <>
-    <Route path="/" element={<Splash />} />
+    <Route path="/" element={<Suspense fallback={<Splash />}><LandingPage /></Suspense>} />
     <Route path="/app" element={<WorkoutProvider><AppShell /></WorkoutProvider>}>
       <Route index element={<WorkoutHome />} />
       <Route path="treino/:workoutExerciseId?" element={<SessionScreen />} />

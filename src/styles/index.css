@@ -192,3 +192,9 @@ body:has([data-forge-app]) {
   /* IndexedDB reads usually complete within one frame; do not flash skeletons. */
   .forge-loading-rows { animation: forge-fade 140ms ease-out 110ms both; }
 }
+
+/* Public marketing page scrolls as a document; app-specific native behaviors
+   remain restricted to the installed app shell. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has([data-forge-landing]) { scroll-behavior: smooth; }
+}

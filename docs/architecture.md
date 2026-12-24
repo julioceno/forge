@@ -48,8 +48,8 @@ O WorkoutProvider mantém uma única biblioteca viva de exercícios e fichas dur
 
 ## Local-first e PWA
 - IndexedDB é o candidato para dados estruturados; começar com adapter pequeno (API direta ou wrapper aprovado). Cache Storage e service worker são para assets do aplicativo, não o banco de treinos.
-- Landing pública em /, superfície instalada em /app/ como direção proposta. Manifest estável, scope/start_url coerentes, display standalone, ícones Forge, theme/background escuros, HTTPS em produção. Rotas internas e refresh de deep link devem resolver o shell corretamente.
-- Instalação guiada por dispositivo, com fallback manual quando navegador não fornecer prompt. Não fingir poder instalar automaticamente.
+- Landing pública em `/`, superfície instalada em `/app`. A landing vive em `src/features/landing`, reutiliza o design system e usa fixtures locais exclusivamente demonstrativas; não monta o WorkoutProvider nem grava treinos. Manifest estável, scope/start_url coerentes, display standalone, ícones Forge, theme/background escuros, HTTPS em produção. Rotas internas e refresh de deep link devem resolver o shell corretamente.
+- Instalação guiada por dispositivo, com fallback manual quando navegador não fornecer o evento beforeinstallprompt. O botão só solicita o prompt se o navegador o disponibilizar; iOS e Android têm instruções ilustradas. O manifesto mantém start_url e id em /app. Não fingir poder instalar automaticamente.
 - Offline depois da preparação inicial; fontes/assets essenciais locais. Preparar todos os recursos usados pela jornada. Informar quando a gravação falhar, nunca fingir que salvou. No iOS, dados de Safari e PWA instalado podem estar isolados; orientar instalação antes de registrar treinos reais.
 - Atualizações não podem carregar nova versão no meio do treino. Migrações versionadas e preservação do banco; backup/export/import em momento adequado.
 - Timers baseados em timestamps, não em contagem de intervalos. Ao voltar de suspensão, recompute o tempo. Não prometer alarmes/som no instante exato com app fechado.
@@ -64,7 +64,7 @@ O WorkoutProvider mantém uma única biblioteca viva de exercícios e fichas dur
 | 22/12/2026 | Bootstrap com Yarn Classic, dependências fixadas, Cypress local e comparação com ImageMagick existente | Aprovado para o catálogo |
 | — | Roteamento, estado compartilhado, animações e PWA com as bibliotecas listadas acima | Estratégia aprovada |
 | — | Configuração das rotas, PWA e armazenamento | A definir na implementação |
-Use `yarn dev` e abra `http://127.0.0.1:5173/` para conferir a estrutura inicial.
+Use `yarn dev` e abra `http://127.0.0.1:5173/` para conferir a landing; abra `/app` para conferir a aplicação.
 
 Atualize esta tabela quando decisões concretas forem aprovadas. Nenhuma dependência deve ser instalada apenas por estar listada como candidata.
 
