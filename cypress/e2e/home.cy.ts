@@ -49,6 +49,19 @@ describe('Início do Forge', () => {
     })
   })
 
+  it('protege o texto da interface e preserva a seleção nos campos', () => {
+    cy.visit('/app')
+    cy.get('h1').should('have.css', 'user-select', 'none')
+    cy.contains('button', 'Meus treinos').click()
+    cy.get('[role=dialog]').contains('Suas fichas aparecerão aqui')
+      .should('have.css', 'user-select', 'none')
+
+    cy.visit('/app/fichas/nova')
+    cy.get('input').first().should('have.css', 'user-select', 'text')
+    cy.get('textarea').should('have.css', 'user-select', 'text')
+      .type('Treino A{selectall}Treino B').should('have.value', 'Treino B')
+  })
+
   it('mostra a composição com exemplos somente na prévia do catálogo', () => {
     cy.visit('/design-system/inicio')
     cy.contains('Prévia com dados de exemplo').should('be.visible')

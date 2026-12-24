@@ -29,7 +29,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
   const { notice, main, atHome, active, detail, inWorkout, showSettings, changePage, rememberScroll } = useAppShell(preview, mainNavigation)
 
   return (
-    <div className="fixed inset-0 flex flex-col overflow-clip bg-background pt-[env(safe-area-inset-top)]">
+    <div data-forge-app className="fixed inset-0 flex flex-col overflow-clip bg-background pt-[env(safe-area-inset-top)]">
       <a
         href="#conteudo-app"
         className="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:bg-background focus:p-3"
