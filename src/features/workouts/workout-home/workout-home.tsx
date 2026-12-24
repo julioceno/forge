@@ -1,6 +1,6 @@
 import { ClipboardPenLine, Play } from 'lucide-react'
 import { Button } from '../../../components/forge/actions/button'
-import { HomeScreen } from '../../home/home-screen'
+import { HomeScreen } from '../../home/home-screen/home-screen'
 import { StartWorkoutButton } from '../start-workout-button/start-workout-button'
 import { useWorkoutHome } from './use-workout-home'
 

@@ -2,7 +2,7 @@ import { Button } from '../../../components/forge/actions/button'
 import { ConfirmationDialog } from '../../../components/forge/feedback/confirmation-dialog'
 import { BottomSheet } from '../../../components/forge/overlays/bottom-sheet'
 import type { RegisteredExercise } from '../../exercises/exercise-schema'
-import { RoutineRestField } from '../../routines/routine-rest-field'
+import { RoutineRestField } from '../../routines/routine-rest-field/routine-rest-field'
 import { ReplaceExercise } from '../replace-exercise/replace-exercise'
 import type { WorkoutExercise } from '../workout-model'
 

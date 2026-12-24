@@ -2,9 +2,9 @@ import { Button } from '../../../components/forge/actions/button'
 import { EquipmentIcon } from '../../../components/forge/exercise/equipment-icon'
 import { Input } from '../../../components/forge/fields/input'
 import { ListRow } from '../../../components/forge/surfaces/list-row'
-import { ExerciseOptionSheet } from '../../exercises/exercise-option-sheet'
+import { ExerciseOptionSheet } from '../../exercises/exercise-option-sheet/exercise-option-sheet'
 import { equipmentOptions,muscles,type RegisteredExercise } from '../../exercises/exercise-schema'
-import { ExerciseSearch } from '../../exercises/exercise-search'
+import { ExerciseSearch } from '../../exercises/exercise-search/exercise-search'
 import { useExercisePicker } from './use-exercise-picker'
 
 export function ExercisePickerContent({ onPick }: { onPick: (exercise: RegisteredExercise) => void }) {

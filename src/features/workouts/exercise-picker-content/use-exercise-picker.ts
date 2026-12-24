@@ -1,7 +1,7 @@
 import { useEffect, useState, type SubmitEvent } from 'react'
 import { saveExercise } from '../../../storage/exercise-library'
 import { exerciseSchema, type RegisteredExercise } from '../../exercises/exercise-schema'
-import { filterExercises } from '../../exercises/exercise-search'
+import { filterExercises } from '../../exercises/exercise-search/exercise-search'
 import { useWorkout } from '../hooks/use-workout'
 
 export function useExercisePicker(onPick: (exercise: RegisteredExercise) => void) {

@@ -1,4 +1,4 @@
-import type { HomeProgressData } from '../home/home-progress'
+import type { HomeProgressData } from '../home/home-progress/home-progress'
 import type { WorkoutRecord } from './workout-model'
 
 export function workoutProgress(history: WorkoutRecord[], now = new Date()): HomeProgressData {

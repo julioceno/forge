@@ -1,5 +1,5 @@
 import { AppShell } from '../app/app-shell'
-import { HomeScreen } from '../features/home/home-screen'
+import { HomeScreen } from '../features/home/home-screen/home-screen'
 
 export default function HomePreview() {
   return (
