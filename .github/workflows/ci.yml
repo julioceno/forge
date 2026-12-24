@@ -15,8 +15,38 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  checks:
-    name: Quality checks
+  build:
+    name: Build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: yarn
+
+      - name: Install dependencies
+        env:
+          CYPRESS_INSTALL_BINARY: '0'
+        run: yarn install --frozen-lockfile --non-interactive
+
+      - name: Lint
+        run: yarn lint
+
+      - name: Type check
+        run: yarn typecheck
+
+      - name: Production build
+        run: yarn build
+
+  tests:
+    name: Tests
+    needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 15
 
@@ -39,14 +69,8 @@ jobs:
       - name: Install dependencies
         run: yarn install --frozen-lockfile --non-interactive
 
-      - name: Lint
-        run: yarn lint
-
-      - name: Type check
-        run: yarn typecheck
-
-      - name: Production build
-        run: yarn build
+      - name: Install Cypress
+        run: yarn cypress install
 
       - name: Cypress E2E
         uses: cypress-io/github-action@v7
