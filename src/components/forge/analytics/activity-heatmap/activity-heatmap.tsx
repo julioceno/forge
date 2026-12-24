@@ -1,9 +1,9 @@
 import { CalendarDays } from 'lucide-react'
 import { twMerge } from 'tailwind-merge'
-import { Button } from '../actions/button'
-import { Card } from '../surfaces/card'
-import { activityWeeks, trainingIntensity, type ActivityDay, type ActivityPeriod } from './activity-days'
-import { PeriodSelector } from './period-selector'
+import { Button } from '../../actions/button'
+import { Card } from '../../surfaces/card'
+import { activityWeeks, trainingIntensity, type ActivityDay, type ActivityPeriod } from '../activity-days'
+import { PeriodSelector } from '../period-selector'
 import { useActivityDay } from './use-activity-day'
 
 const monthFormat = new Intl.DateTimeFormat('pt-BR', { month: 'short', timeZone: 'UTC' })

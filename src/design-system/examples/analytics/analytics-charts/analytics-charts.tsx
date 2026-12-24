@@ -1,11 +1,11 @@
 import { ChartNoAxesCombined } from 'lucide-react'
-import { ChartCard } from '../../../components/forge/analytics/chart-card'
-import { HorizontalBarChart } from '../../../components/forge/analytics/horizontal-bar-chart'
-import { PeriodSelector } from '../../../components/forge/analytics/period-selector'
-import { ProgressLineChart } from '../../../components/forge/analytics/progress-line-chart'
-import { VerticalBarChart } from '../../../components/forge/analytics/vertical-bar-chart'
-import { Example } from '../../layout/example'
-import { Panel } from '../../layout/panel'
+import { ChartCard } from '../../../../components/forge/analytics/chart-card'
+import { HorizontalBarChart } from '../../../../components/forge/analytics/horizontal-bar-chart/horizontal-bar-chart'
+import { PeriodSelector } from '../../../../components/forge/analytics/period-selector'
+import { ProgressLineChart } from '../../../../components/forge/analytics/progress-line-chart'
+import { VerticalBarChart } from '../../../../components/forge/analytics/vertical-bar-chart'
+import { Example } from '../../../layout/example'
+import { Panel } from '../../../layout/panel'
 import { useAnalyticsChartDemo } from './use-analytics-chart-demo'
 
 const periods = [

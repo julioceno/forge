@@ -1,6 +1,6 @@
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts'
-import type { ChartDatum } from './chart-data'
-import { ChartTooltip } from './chart-tooltip'
+import type { ChartDatum } from '../chart-data'
+import { ChartTooltip } from '../chart-tooltip'
 import { useChartSelection } from './use-chart-selection'
 
 const formatValue = new Intl.NumberFormat('pt-BR').format

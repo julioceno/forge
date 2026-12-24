@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { ActivityDay } from '../../../components/forge/analytics/activity-days'
+import type { ActivityDay } from '../../../../components/forge/analytics/activity-days'
 
 export function useActivityDemo() {
   const [period, setPeriod] = useState('90')
