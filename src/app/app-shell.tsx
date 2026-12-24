@@ -37,7 +37,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
   const update = usePwaUpdate(!preview, Boolean(workout?.session), location.pathname)
   const reducedMotion = useReducedMotion()
   const appBehavior = useNativeAppBehavior(!preview)
-  const { notice, main, atHome, active, detail, inWorkout, showSettings, changePage, rememberScroll } = useAppShell(preview, mainNavigation)
+  const { main, atHome, active, detail, inWorkout, changePage, rememberScroll } = useAppShell(preview, mainNavigation)
 
   return (
     <div ref={appBehavior} data-forge-app={preview ? undefined : true} className="fixed inset-0 flex flex-col overflow-clip bg-background pt-[env(safe-area-inset-top)]">
@@ -49,8 +49,6 @@ export function AppShell({ children }: { children?: ReactNode }) {
         <AppHeader
           variant="app"
           className={twMerge('min-h-17 rounded-none border-0 bg-background px-0 [&_img]:ml-0', inWorkout && '[&_img]:invisible')}
-          actions={atHome && <IconButton variant="secondary" className="rounded-full border-primary/30 bg-primary-muted text-primary"
-            aria-label="Abrir ajustes" icon={<Settings aria-hidden="true" />} onClick={showSettings} />}
         />
         {!preview && <ActiveWorkoutIndicator />}
       </div>
@@ -80,12 +78,6 @@ export function AppShell({ children }: { children?: ReactNode }) {
           {children ?? <Outlet />}
         </div>
       </main>
-      <div
-        role="status"
-        className={notice ? 'pointer-events-none fixed inset-x-4 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-20 mx-auto w-fit max-w-sm rounded-control border border-control-border bg-surface-elevated px-3 py-2 text-sm shadow-lg' : 'sr-only'}
-      >
-        {notice}
-      </div>
       {!detail && <BottomNavigation label="Navegação principal" value={active}
         items={preview ? previewNavigation : mainNavigation} onChange={changePage} floating
         className="max-w-[34rem] bg-surface-elevated/95 shadow-black/60 backdrop-blur-sm [&_a]:min-h-12 [&_a_svg]:size-6" />}

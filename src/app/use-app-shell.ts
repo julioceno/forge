@@ -1,8 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState, type UIEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type UIEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
 export function useAppShell(preview: boolean, navigation: readonly { value: string; href: string }[]) {
-  const [notice, setNotice] = useState('')
   const location = useLocation()
   const navigate = useNavigate()
   const main = useRef<HTMLElement>(null)
@@ -26,22 +25,10 @@ export function useAppShell(preview: boolean, navigation: readonly { value: stri
     if (location.hash === '#progresso') document.getElementById('progresso')?.scrollIntoView({ block: 'start' })
   }, [detail, location.pathname, location.hash])
 
-  useEffect(() => {
-    if (!notice) return
-    const timer = window.setTimeout(() => setNotice(''), 3600)
-    return () => window.clearTimeout(timer)
-  }, [notice])
-
-  function showSettings() {
-    setNotice('Os ajustes serão disponibilizados em uma próxima etapa.')
-  }
-
   function changePage(destination: string) {
     if (destination === 'ajustes') {
-      showSettings()
       return
     }
-    setNotice('')
     if (preview || (atHome && destination === 'inicio')) {
       document.getElementById(destination)?.scrollIntoView({ block: 'start' })
       return
@@ -58,5 +45,5 @@ export function useAppShell(preview: boolean, navigation: readonly { value: stri
     if (!detail) positions.current.set(location.pathname, event.currentTarget.scrollTop)
   }
 
-  return { notice, main, atHome, active, detail, inWorkout, showSettings, changePage, rememberScroll }
+  return {  main, atHome, active, detail, inWorkout, changePage, rememberScroll }
 }
