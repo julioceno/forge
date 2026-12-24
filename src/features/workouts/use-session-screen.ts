@@ -18,8 +18,11 @@ export function useSessionScreen() {
   const exercise = exercises[index]
   const previous = exercises[index - 1]
   const next = exercises[index + 1]
-  const count = exercises.filter(completed).length
-  const progress = exercises.length ? Math.round(count / exercises.length * 100) : 0
+  const performed = exercises.filter((item) => !item.skipped)
+  const count = performed.filter(completed).length
+  const completedSets = performed.reduce((total, item) => total + item.sets.filter(({ done }) => done).length, 0)
+  const totalSets = exercises.reduce((total, item) => total + item.sets.length, 0)
+  const progress = totalSets ? Math.round(completedSets / totalSets * 100) : 0
 
   function open(item: WorkoutExercise) {
     update((value) => ({ ...value, selected: item.id }))
@@ -82,7 +85,7 @@ export function useSessionScreen() {
   }
 
   return {
-    session, ready, busy, update, exercises, exercise, previous, next, count, progress, open, exit, resume, review,
+    session, ready, busy, update, exercises, exercise, previous, next, count, completedSets, totalSets, progress, open, exit, resume, review,
     leaveReview, finalize, add, remove, replace, reorder, setReorder, reviewEditing, setReviewEditing, manual, setManual, adding, setAdding,
     overview: () => void navigate('/app/treino'),
     change: (item: WorkoutExercise) => update((value) => updateExercise(value, item.id, () => item)),

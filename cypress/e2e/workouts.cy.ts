@@ -49,8 +49,7 @@ describe('US-003 — execução e histórico de treino', () => {
     cy.get('[aria-label="Desmarcar série 1"]').should('be.visible')
     cy.get('[aria-label="Ações do treino"]').click()
     button('Pausar e sair').click()
-    cy.get('[aria-label="Voltar ao treino pausado"]').click()
-    cy.contains('Treino pausado').should('be.visible')
+    cy.location('pathname').should('eq', '/app')
     button('Retomar treino').click()
     cy.contains('h1', 'Remada').should('be.visible')
     button('Finalizar treino').click()
@@ -65,6 +64,51 @@ describe('US-003 — execução e histórico de treino', () => {
     cy.contains('Supino').should('be.visible')
     cy.contains('Remada').should('be.visible')
     cy.get('[aria-label="Voltar ao treino em andamento"]').should('not.exist')
+  })
+
+  it('continua diretamente pela Home e recalcula o progresso por séries', () => {
+    cy.visit('/app')
+    button('Iniciar treino').should('be.enabled').click()
+    button('Supino').click()
+    cy.get('[aria-label="Ações do treino"]').click()
+    button('Sair mantendo o treino').click()
+    button('Continuar treino').click()
+    cy.contains('h1', 'Supino').should('be.visible')
+
+    function checkProgress(done: number, total: number, percentage: number, exercises: number) {
+      cy.get('main').contains('button', /^Visão geral$/).click()
+      cy.get('[role="progressbar"][aria-label="Séries concluídas"]').should('have.attr', 'aria-valuenow', String(percentage))
+      cy.contains(`${done} de ${total} séries concluídas`).should('be.visible')
+      cy.contains(`${exercises} de 2 exercícios concluídos`).should('be.visible')
+    }
+
+    cy.get('[aria-label="Concluir série 1"]').click()
+    checkProgress(1, 6, 17, 0)
+
+    button('Supino').click()
+    cy.get('[aria-label="Desmarcar série 1"]').click()
+    checkProgress(0, 6, 0, 0)
+
+    button('Supino').click()
+    for (const number of [1, 2, 3]) {
+      cy.get(`[aria-label="Concluir série ${number}"]`).click()
+    }
+    checkProgress(3, 6, 50, 1)
+
+    button('Supino').click()
+    button('Adicionar série').click()
+    checkProgress(3, 7, 43, 0)
+
+    button('Supino').click()
+    cy.get('[aria-label="Editar série 4"]').click()
+    cy.get('[aria-label="Remover série 4"]').click()
+    checkProgress(3, 6, 50, 1)
+
+    button('Supino').click()
+    button('Ajustar exercício').click()
+    button('Pular exercício').click()
+    checkProgress(0, 6, 0, 0)
+    button('Supino').should('contain', 'Pulado')
   })
 
   it('salva cargas e repetições diferentes por série e finaliza a sessão pela ação visível', () => {
