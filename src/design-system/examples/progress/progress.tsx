@@ -11,7 +11,7 @@ const volume = [60, 74, 89, 109].map((value, index) => ({ label: `Sem ${index + 
 export function Progress() {
   const [weeks, setWeeks] = useState(4)
   return (
-    <div className="grid gap-3 md:grid-cols-2">
+    <div data-cy="progress-examples" className="grid gap-3 md:grid-cols-2">
       <div className="grid grid-cols-2 gap-2 md:col-span-2 md:gap-3">
         <MetricCard icon={<Dumbbell aria-hidden="true" />} label="Treinos no mês" value="12" detail={<span className="inline-block rounded-lg bg-primary-muted px-2 py-1 font-bold text-primary">+20%</span>} horizontal />
         <MetricCard icon={<Flame aria-hidden="true" />} label="Sequência atual" value="4 dias" detail="Melhor: 7 dias" horizontal />

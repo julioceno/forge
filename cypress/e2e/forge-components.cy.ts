@@ -88,7 +88,7 @@ describe('Design system: etapas 7 a 12', () => {
 
   it('altera o período, expõe os dados dos gráficos e mostra a meta semanal', () => {
     cy.visit('/design-system#graficos')
-    const chart = () => group('graficos')
+    const chart = () => group('graficos').find('[data-cy=progress-examples]')
     chart().find('select').select('2 semanas')
     chart().contains('summary', 'Ver dados de progressão de carga').click()
     chart().find('details[open] dt').should('have.length', 2).first().should('have.text', 'Sem 3')

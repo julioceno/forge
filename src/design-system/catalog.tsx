@@ -13,6 +13,10 @@ import { Exercises } from './examples/exercise/exercises'
 import { WorkoutSets } from './examples/workout/workout-sets'
 import { Timers } from './examples/timers/timers'
 import { Progress } from './examples/progress/progress'
+import { AnalyticsIndicators } from './examples/analytics/analytics-indicators'
+import { AnalyticsCharts } from './examples/analytics/analytics-charts'
+import { AnalyticsConsistency } from './examples/analytics/analytics-consistency'
+import { AnalyticsSupport } from './examples/analytics/analytics-support'
 import { InterfaceStates } from './examples/interface/interface-states'
 
 const colors = [
@@ -76,7 +80,13 @@ export default function Catalog() {
           <Section group={groups[7]}><Exercises announce={announce} /></Section>
           <Section group={groups[8]}><WorkoutSets announce={announce} /></Section>
           <Section group={groups[9]}><Timers announce={announce} /></Section>
-          <Section group={groups[10]}><Progress /></Section>
+          <Section group={groups[10]}>
+            <AnalyticsIndicators announce={announce} />
+            <AnalyticsCharts />
+            <AnalyticsConsistency announce={announce} />
+            <AnalyticsSupport announce={announce} />
+            <Progress />
+          </Section>
           <Section group={groups[11]}><InterfaceStates announce={announce} /></Section>
           <Link to="/design-system/inicio" className="tap-control inline-flex min-h-12 items-center rounded-control border border-control-border bg-surface px-4 text-sm font-semibold">
             Prévia da tela inicial
