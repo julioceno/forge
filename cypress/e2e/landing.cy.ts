@@ -115,7 +115,7 @@ describe('Landing pública do Forge', () => {
       cy.contains('a', 'Abrir no navegador').first().click()
       cy.location('pathname').should('eq', '/app')
       cy.get('[data-forge-app]').should('exist')
-      cy.get('[data-forge-landing]').should('not.exist')
+        cy.get('[data-forge-landing]').should('not.exist')
       cy.document().should('equal', doc)
       cy.go('back')
       cy.get('[data-forge-landing]').should('exist')

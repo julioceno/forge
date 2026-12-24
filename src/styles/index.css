@@ -1,21 +1,5 @@
 @import "tailwindcss" source("../");
 
-.splash {
-  display: grid;
-  min-height: 100vh;
-  min-height: 100dvh;
-  place-items: center;
-  padding: 24px;
-  background: var(--color-background);
-}
-
-.splash__logo {
-  display: block;
-  width: 120px;
-  max-width: 100%;
-  height: auto;
-}
-
 @theme {
   --color-background: #0B0B0B;
   --color-surface: #141414;
