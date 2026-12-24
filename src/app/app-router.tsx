@@ -20,8 +20,7 @@ import { WorkoutHistory } from '../features/workouts/workout-history/workout-his
 import { WorkoutHistoryDetails } from '../features/workouts/workout-history-details/workout-history-details'
 import { WorkoutRecordEditor } from '../features/workouts/workout-record-editor/workout-record-editor'
 import { WorkoutHome } from '../features/workouts/workout-home/workout-home'
-import { WorkoutProvider } from '../features/workouts/workout-provider/workout-provider'
-import { AppShell } from './app-shell'
+import { AppEntry } from './app-entry'
 
 const LandingPage = lazy(() => import('../features/landing/landing-page'))
 const HomePreview = lazy(() => import('../design-system/home-preview'))
@@ -30,7 +29,7 @@ const Catalog = lazy(() => import('../design-system/catalog'))
 const router = createBrowserRouter(createRoutesFromElements(
   <>
     <Route path="/" element={<Suspense><LandingPage /></Suspense>} />
-    <Route path="/app" element={<WorkoutProvider><AppShell /></WorkoutProvider>}>
+    <Route path="/app" element={<AppEntry />}>
       <Route index element={<WorkoutHome />} />
       <Route path="treino/:workoutExerciseId?" element={<SessionScreen />} />
       <Route path="evolucao" element={<EvolutionHome />} />

@@ -39,3 +39,6 @@ Treinar sem rede após primeira preparação. Gravação durável de cada ação
 
 ## Evolução da documentação
 Este documento é a referência de negócio, não uma lista de telas para implementar no primeiro prompt. Só altere regras quando houver decisão. A primeira entrega é a biblioteca de componentes; telas e funcionalidades vêm após aprovação do catálogo.
+
+### Primeiro acesso
+As boas-vindas aparecem somente enquanto a instalação local não está concluída. O usuário escolhe uma biblioteca inicial opcional de exercícios comuns ou começa do zero, e pode criar a primeira ficha ou explorar o aplicativo. A prévia da ficha é ilustrativa e nunca gera histórico ou fichas reais. Instalações com dados existentes continuam diretamente no app. A conclusão e a eventual importação da biblioteca são atômicas; a etapa anterior é preservada em caso de interrupção.

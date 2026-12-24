@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { completeEmptyOnboarding } from '../helpers/onboarding'
+
 const listPath = '/app/exercicios'
 const save = () => cy.contains('button', 'Salvar exercício')
 const field = () => cy.get('input[name=exerciseName]')
@@ -30,6 +32,8 @@ describe('US-001 — Biblioteca e cadastro de exercícios', () => {
       request.onsuccess = () => resolve()
       request.onerror = request.onblocked = () => reject(request.error)
     }))
+    cy.visit('/app')
+    completeEmptyOnboarding()
     cy.visit(listPath)
   })
 

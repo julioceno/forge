@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { IconButton } from '../../../components/forge/actions/icon-button'
 import { AppHeader } from '../../../components/forge/navigation/app-header'
 import { ContentTabs } from '../../../components/forge/navigation/content-tabs'
+import { StepIndicator } from '../../../components/forge/navigation/step-indicator'
 import { Panel } from '../../layout/panel'
 import { NavigationExample } from './navigation-example'
 
@@ -54,6 +55,11 @@ export function Navigation({ announce }: { announce: (message: string) => void }
       <Panel title="Bottom Navigation sem rótulos"><NavigationExample compact /></Panel>
       <Panel title="Tabs de conteúdo">
         <ContentTabs label="Seções do treino" defaultValue="Visão geral" tabs={demoTabs(['Visão geral', 'Exercícios', 'Séries', 'Histórico'])} />
+      </Panel>
+      <Panel title="Indicador de etapas">
+        <div className="grid gap-4 py-2">
+          {[1, 2, 3].map((step) => <StepIndicator key={step} step={step} total={3} />)}
+        </div>
       </Panel>
       <Panel title="Variações de tabs">
         <ContentTabs label="Período" variant="pill" defaultValue="Hoje" tabs={demoTabs(['Hoje', 'Semana', 'Mês', 'Tudo'])} />

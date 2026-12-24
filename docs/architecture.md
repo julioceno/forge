@@ -69,3 +69,6 @@ Use `yarn dev` e abra `http://127.0.0.1:5173/` para conferir a landing; abra `/a
 Atualize esta tabela quando decisões concretas forem aprovadas. Nenhuma dependência deve ser instalada apenas por estar listada como candidata.
 
 Referências: [shadcn CLI](https://ui.shadcn.com/docs/cli), [MDN standalone](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/How_to/Create_a_standalone_app), [WebKit storage separado](https://webkit.org/blog/14787/webkit-features-in-safari-17-2/).
+
+### Entrada do aplicativo
+`AppEntry` protege as rotas de `/app` sem alterar a landing pública nem o catálogo. A migração 5 acrescenta a store IndexedDB `preferences`; o registro `onboarding` mantém etapa, opção da biblioteca ou conclusão. A gravação dos exercícios iniciais e da conclusão ocorre em uma única transação, respeitando o índice de identidade existente. O provider de treinos é montado após a conclusão, lendo os dados atualizados.
