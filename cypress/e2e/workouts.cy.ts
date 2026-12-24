@@ -51,6 +51,8 @@ describe('US-003 — execução e histórico de treino', () => {
     button('Pausar e sair').click()
     cy.location('pathname').should('eq', '/app')
     button('Retomar treino').click()
+    cy.location('pathname').should('eq', '/app/treino')
+    button('Remada').should('contain', 'Parcial').click()
     cy.contains('h1', 'Remada').should('be.visible')
     button('Finalizar treino').click()
     cy.contains('Finalizar treino com séries pendentes?').should('be.visible')
@@ -73,6 +75,8 @@ describe('US-003 — execução e histórico de treino', () => {
     cy.get('[aria-label="Ações do treino"]').click()
     button('Sair mantendo o treino').click()
     button('Continuar treino').click()
+    cy.location('pathname').should('eq', '/app/treino')
+    button('Supino').should('contain', 'Em andamento').click()
     cy.contains('h1', 'Supino').should('be.visible')
 
     function checkProgress(done: number, total: number, percentage: number, exercises: number) {

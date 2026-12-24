@@ -17,8 +17,7 @@ export function useWorkoutHome() {
   function continueWorkout() {
     if (!session) return
     if (session.phase === 'paused') update(resumeSession)
-    const selected = session.phase !== 'review' ? session.selected : undefined
-    void navigate(selected ? `/app/treino/${selected}` : '/app/treino')
+    void navigate('/app/treino')
   }
 
   return {
