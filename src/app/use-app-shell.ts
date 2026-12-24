@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type UIEvent } from 'react'
+import { useLayoutEffect, useRef, type UIEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
 export function useAppShell(preview: boolean, navigation: readonly { value: string; href: string }[]) {
