@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { workoutProgress } from '../workout-progress'
+import { resumeSession } from '../workout-model'
 import { useWorkout } from '../hooks/use-workout'
 
 export function useWorkoutHome() {
-  const { routines, history, refreshLibrary, ready, session, busy } = useWorkout()
+  const { routines, history, refreshLibrary, ready, session, busy, update } = useWorkout()
   const navigate = useNavigate()
   const [loaded, setLoaded] = useState(false)
   useEffect(() => {
@@ -15,6 +16,7 @@ export function useWorkoutHome() {
 
   function continueWorkout() {
     if (!session) return
+    if (session.phase === 'paused') update(resumeSession)
     const selected = session.phase !== 'review' ? session.selected : undefined
     void navigate(selected ? `/app/treino/${selected}` : '/app/treino')
   }
