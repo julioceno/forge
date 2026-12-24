@@ -1,5 +1,6 @@
+import { useAppNavigate } from '../../../app/use-app-navigate'
 import { useLayoutEffect, useRef, useState, type SubmitEvent } from 'react'
-import { useBeforeUnload, useBlocker, useLocation, useNavigate } from 'react-router'
+import { useBeforeUnload, useBlocker, useLocation } from 'react-router'
 import { useRoutineLibrary } from '../hooks/use-routine-library'
 import { draftFromExercise, exerciseDraftValid, newExerciseDraft, parseExerciseDraft, routineSchema, type ExerciseDraft, type Routine } from '../routine-schema'
 
@@ -14,7 +15,7 @@ const headings: Record<Step, { title: string; description: string }> = {
 export function useRoutineEditor(routine?: Routine) {
   const { exercises, save: persist } = useRoutineLibrary()
   const location = useLocation()
-  const navigate = useNavigate()
+  const navigate = useAppNavigate()
   const firstStep = routine ? 'configure' : 'name'
   const [step, setStep] = useState<Step>(firstStep)
   const [pickReturn, setPickReturn] = useState<Step>('order')
@@ -31,6 +32,8 @@ export function useRoutineEditor(routine?: Routine) {
   const [error, setError] = useState('')
   const [moveNotice, setMoveNotice] = useState('')
   const titleRef = useRef<HTMLHeadingElement>(null)
+  const screenRef = useRef<HTMLDivElement>(null)
+  const previousStep = useRef(step)
   const busy = useRef(false)
   const committed = useRef(false)
   const dirty = name !== initial.name || description !== initial.description || JSON.stringify(drafts) !== JSON.stringify(initial.drafts)
@@ -53,6 +56,16 @@ export function useRoutineEditor(routine?: Routine) {
   useLayoutEffect(() => {
     document.getElementById('conteudo-app')?.scrollTo({ top: 0 })
     titleRef.current?.focus({ preventScroll: true })
+    const before = previousStep.current
+    previousStep.current = step
+    if (before === step || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const steps: Step[] = ['name', 'pick', 'order', 'configure']
+    const direction = steps.indexOf(before) > steps.indexOf(step) ? -1 : 1
+    const animation = screenRef.current?.animate(
+      [{ opacity: 0.7, translate: `${direction * 18}px 0` }, { opacity: 1, translate: '0 0' }],
+      { duration: 190, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+    )
+    return () => animation?.cancel()
   }, [step])
 
   useBeforeUnload((event) => {
@@ -154,7 +167,7 @@ export function useRoutineEditor(routine?: Routine) {
   }
 
   return {
-    step, title, descriptionHint, titleRef, name, description, items, existing,
+    step, title, descriptionHint, titleRef, screenRef, name, description, items, existing,
     moveNotice, saving, error, canContinue, canSave, hasInvalidExercises, discardOpen,
     keepEditing, discardChanges, back, continueFromName, setName, setDescription, add,
     rename, move, remove, update, addExercises, configure, save,

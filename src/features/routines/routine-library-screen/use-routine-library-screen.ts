@@ -1,12 +1,13 @@
+import { useAppNavigate } from '../../../app/use-app-navigate'
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { useRouteQuery } from '../../../app/use-route-query'
 import { normalizeExerciseName } from '../../exercises/exercise-schema'
 import { useRoutineLibrary } from '../hooks/use-routine-library'
 
 export function useRoutineLibraryScreen() {
   const { routines, status, retry, notice, dismissNotice, remove } = useRoutineLibrary()
-  const navigate = useNavigate()
-  const [params, setParams] = useSearchParams()
+  const navigate = useAppNavigate()
+  const [params, setParams] = useRouteQuery()
   const handled = useRef<typeof notice>(undefined)
   const title = useRef<HTMLHeadingElement>(null)
   const menuTrigger = useRef<HTMLButtonElement | null>(null)
@@ -17,7 +18,7 @@ export function useRoutineLibraryScreen() {
   useEffect(() => {
     if (!notice || notice.kind === 'deleted' || handled.current === notice) return
     handled.current = notice
-    setParams({}, { replace: true })
+    setParams({})
     document.getElementById('conteudo-app')?.scrollTo({ top: 0 })
   }, [notice, setParams])
 
@@ -27,7 +28,7 @@ export function useRoutineLibraryScreen() {
   }
 
   function updateQuery(value: string) {
-    setParams(value ? { q: value } : {}, { replace: true })
+    setParams(value ? { q: value } : {})
   }
 
   function updateToast(next: boolean) {

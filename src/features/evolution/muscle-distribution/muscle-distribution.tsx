@@ -13,7 +13,7 @@ export function MuscleDistribution() {
   const [period, setPeriod] = useState('30')
   const data = muscleDistribution(periodHistory(history, Number(period)))
   return <div className="space-y-4 pb-4">
-    <Link to="/app/evolucao" className="text-sm text-primary">‹ Voltar</Link>
+    <Link viewTransition to="/app/evolucao" className="text-sm text-primary">‹ Voltar</Link>
     <h1 className="text-xl font-bold">Distribuição muscular</h1>
     <PeriodSelector label="Período da distribuição" options={options} value={period} onChange={setPeriod} />
     <ChartCard title="Total de séries concluídas" value={data.reduce((sum, item) => sum + item.value, 0)}>

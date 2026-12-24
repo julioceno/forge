@@ -1,11 +1,12 @@
-import { useLocation, useNavigate, useParams } from 'react-router'
+import { useAppNavigate } from '../../../app/use-app-navigate'
+import { useLocation, useParams } from 'react-router'
 import { useRoutineLibrary } from '../hooks/use-routine-library'
 
 export function useRoutineDetails() {
   const { routineId } = useParams()
   const { routines, exercises, status, retry } = useRoutineLibrary()
   const routine = routines.find(({ id }) => id === routineId)
-  const navigate = useNavigate()
+  const navigate = useAppNavigate()
   const location = useLocation()
 
   function back() {

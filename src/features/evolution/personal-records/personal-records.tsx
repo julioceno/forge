@@ -11,11 +11,11 @@ export function PersonalRecords() {
   const { history } = useWorkout()
   const records = personalRecords(history)
   return <div className="space-y-3 pb-4">
-    <Link to="/app/evolucao" className="text-sm text-primary">‹ Voltar</Link>
+    <Link viewTransition to="/app/evolucao" className="text-sm text-primary">‹ Voltar</Link>
     <h1 className="text-xl font-bold">Recordes pessoais</h1>
     <Card className="border-0"><Trophy className="size-5 text-primary" /><p className="text-3xl font-bold">{records.length}</p><p className="text-xs text-text-secondary">Recordes conquistados</p></Card>
     {records.length ? records.map((record, index) => (
-      <Link key={`${record.recordId}-${record.kind}-${index}`} to={`/app/evolucao/exercicio/${record.exerciseId}`} className="block">
+      <Link viewTransition key={`${record.recordId}-${record.kind}-${index}`} to={`/app/evolucao/exercicio/${record.exerciseId}`} className="block">
         <PersonalRecordCard exercise={record.name} description={`${new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short' }).format(record.at)} · ${record.kind}`}
           value={`${format.format(record.value)} ${record.unit}`} improvement={record.improvement ? `+${format.format(record.improvement)} ${record.unit}` : undefined} />
       </Link>

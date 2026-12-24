@@ -14,13 +14,13 @@ export function Consistency() {
   const [day, setDay] = useState('')
   const [draftGoal, setDraftGoal] = useState(String(target ?? 3))
   return <div className="space-y-4 pb-4">
-    <Link to="/app/evolucao" className="text-sm text-primary">‹ Voltar</Link>
+    <Link viewTransition to="/app/evolucao" className="text-sm text-primary">‹ Voltar</Link>
     <h1 className="text-xl font-bold">Constância</h1>
     <StreakCard current={stats.current} longest={stats.longest} />
     <ActivityHeatmap periods={periods} value={period} onChange={setPeriod} onOpenWorkouts={(entry) => setDay(entry.date)} />
     {day && <Card className="space-y-2 border-0">
       <h2 className="text-sm font-semibold">Treinos da data selecionada</h2>
-      {workoutsForDay(day).map((record) => <Link key={record.id} to={`/app/historico/${record.id}`} className="block min-h-11 text-sm text-primary">{record.name || 'Treino'} ›</Link>)}
+      {workoutsForDay(day).map((record) => <Link viewTransition key={record.id} to={`/app/historico/${record.id}`} className="block min-h-11 text-sm text-primary">{record.name || 'Treino'} ›</Link>)}
     </Card>}
     <BottomSheet title="Meta semanal" trigger={<button type="button" className="block w-full text-left"><WeeklyGoalCard completed={stats.thisWeek} target={target} /></button>}>
       {(finish) => <div className="space-y-3">

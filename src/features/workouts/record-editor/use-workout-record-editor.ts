@@ -1,12 +1,13 @@
+import { useAppNavigate } from '../../../app/use-app-navigate'
 import { useRef, useState } from 'react'
-import { useBeforeUnload, useBlocker, useNavigate } from 'react-router'
+import { useBeforeUnload, useBlocker } from 'react-router'
 import type { RegisteredExercise } from '../../exercises/exercise-schema'
 import { makeWorkout, moveExercise, snapshotExercise, updateExercise, workoutTotals, type WorkoutExercise, type WorkoutRecord } from '../workout-model'
 import { useWorkout } from '../hooks/use-workout'
 
 export function useWorkoutRecordEditor(record?: WorkoutRecord) {
   const { saveRecord, routines, busy, refreshLibrary } = useWorkout()
-  const navigate = useNavigate()
+  const navigate = useAppNavigate()
   const committed = useRef(false)
   const initial = useRef({ date: localDate(record?.performedAt ?? Date.now()), clock: record && !record.dateOnly ? localTime(record.performedAt) : '', duration: record?.duration === undefined ? '' : String(record.duration / 60000) })
   const [draft, setDraft] = useState<WorkoutRecord>(() => record ?? { ...makeWorkout([]), origin: 'manual', dateOnly: true })

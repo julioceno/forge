@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-import { readExercises } from '../../../storage/exercise-library'
-import { deleteRoutine, readRoutines, saveRoutine } from '../../../storage/routine-library'
+import { useWorkout } from '../../workouts/hooks/use-workout'
 import type { RegisteredExercise } from '../../exercises/exercise-schema'
 import type { Routine, RoutineInput } from '../routine-schema'
 
@@ -17,26 +16,10 @@ export type RoutineLibrary = {
 }
 
 export function useRoutineLibraryState() {
-  const [routines, setRoutines] = useState<Routine[]>([])
-  const [exercises, setExercises] = useState<RegisteredExercise[]>([])
-  const [status, setStatus] = useState<RoutineLibrary['status']>('loading')
-  const [revision, setRevision] = useState(0)
+  const { routines, exercises, libraryStatus, refreshLibrary, persistRoutine, removeRoutine, retryLibrary } = useWorkout()
   const [notice, setNotice] = useState<RoutineNotice>()
 
-  useEffect(() => {
-    let active = true
-    Promise.all([readRoutines(), readExercises()]).then(([records, library]) => {
-      if (!active) return
-      setRoutines(records)
-      setExercises(library)
-      setStatus('ready')
-    }, () => {
-      if (active) setStatus('error')
-    })
-    return () => {
-      active = false
-    }
-  }, [revision])
+  useEffect(() => { void refreshLibrary().catch(() => {}) }, [refreshLibrary])
 
   useEffect(() => {
     if (notice?.kind !== 'created') return
@@ -45,25 +28,18 @@ export function useRoutineLibraryState() {
   }, [notice])
 
   async function save(input: RoutineInput, id?: string) {
-    const routine = await saveRoutine(input, id)
-    setRoutines((current) => [routine, ...current.filter((item) => item.id !== routine.id)])
+    const routine = await persistRoutine(input, id)
     setNotice({ kind: id ? 'updated' : 'created', id: routine.id })
   }
 
   async function remove(id: string) {
-    await deleteRoutine(id)
-    setRoutines((current) => current.filter((routine) => routine.id !== id))
+    await removeRoutine(id)
     setNotice({ kind: 'deleted' })
   }
 
   const context: RoutineLibrary = {
-    routines, exercises, status, save, remove, notice,
-    retry: () => {
-      setStatus('loading')
-      setRevision((current) => current + 1)
-    },
-    dismissNotice: () => setNotice(undefined),
+    routines, exercises, status: libraryStatus, save, remove, notice,
+    retry: retryLibrary, dismissNotice: () => setNotice(undefined),
   }
-
   return context
 }

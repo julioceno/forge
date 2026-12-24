@@ -12,8 +12,8 @@ export function Switch({
   return (
     <label htmlFor={id} className={twMerge(choiceLabel, props.className)}>
       <SwitchBase.Root {...props} id={id} aria-describedby={description ? `${id}-description` : undefined}
-        className="group relative h-7 w-12 shrink-0 rounded-full bg-control-border p-0.5 after:absolute after:inset-x-0 after:-inset-y-2.5 data-[state=checked]:bg-primary disabled:bg-border">
-        <SwitchBase.Thumb className="block size-6 rounded-full bg-text-primary motion-safe:transition-transform data-[state=checked]:translate-x-5 rtl:data-[state=checked]:-translate-x-5 group-disabled:bg-control-disabled" />
+        className="forge-choice group relative h-7 w-12 shrink-0 rounded-full bg-control-border p-0.5 after:absolute after:inset-x-0 after:-inset-y-2.5 data-[state=checked]:bg-primary disabled:bg-border">
+        <SwitchBase.Thumb className="block size-6 rounded-full bg-text-primary motion-safe:transition-transform motion-safe:duration-200 data-[state=checked]:translate-x-5 rtl:data-[state=checked]:-translate-x-5 group-disabled:bg-control-disabled" />
       </SwitchBase.Root>
       <span className="flex flex-col">
         <span className="flex items-center gap-2">{label}{unavailable && !description && <Unavailable />}{unavailable && description && <Info aria-hidden="true" className="size-4 text-text-secondary" />}</span>

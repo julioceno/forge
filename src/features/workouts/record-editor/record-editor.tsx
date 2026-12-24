@@ -70,7 +70,7 @@ export function RecordEditor({ record }: { record?: WorkoutRecord }) {
         </>
       )}
       {error && <p role="alert" className="text-error">{error}</p>}
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+      <div data-forge-fixed-footer className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
         <div className="mx-auto max-w-xl">
           <Button className="w-full" disabled={!editor.canSave} loading={busy} onClick={() => void editor.submit()}>Salvar treino</Button>
         </div>

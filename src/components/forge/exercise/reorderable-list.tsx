@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUp, GripVertical } from 'lucide-react'
 import { type ReactNode } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
 import { twMerge } from 'tailwind-merge'
 import { IconButton } from '../actions/icon-button'
 import { useReorderableList } from './use-reorderable-list'
@@ -12,10 +13,13 @@ export function ReorderableList<Item extends { id: string; name: string }>({ ite
 }) {
   const { id, source, target, expanded, start, track, finish, reset, toggleControls } = useReorderableList(onMove)
 
+  const reduced = useReducedMotion()
   return (
     <ol id={id} aria-label="Ordem dos exercícios" className="space-y-2">
       {items.map((item, index) => (
-        <li
+        <motion.li
+          layout={reduced || source !== undefined ? false : "position"}
+          transition={{ layout: { type: "spring", stiffness: 450, damping: 39 } }}
           key={item.id}
           data-reorder-index={index}
           className={twMerge('rounded-panel border border-control-border bg-surface p-1 motion-safe:transition-colors',
@@ -42,7 +46,7 @@ export function ReorderableList<Item extends { id: string; name: string }>({ ite
               onClick={() => onMove(index, index + 1)}
             />
           </div>}
-        </li>
+        </motion.li>
       ))}
     </ol>
   )

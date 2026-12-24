@@ -27,7 +27,7 @@ export function RoutinePicker({ existing, onAdd }: { existing: ReadonlySet<strin
           title="Nenhum exercício cadastrado"
           description="Cadastre um exercício na biblioteca para montar sua ficha."
         />
-        <Link
+        <Link viewTransition
           className="tap-control inline-flex min-h-11 items-center gap-2 text-sm font-bold text-primary"
           to="/app/exercicios"
         >

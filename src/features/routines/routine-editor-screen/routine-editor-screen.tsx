@@ -16,14 +16,14 @@ import { useRoutineEditor } from './use-routine-editor'
 
 export function RoutineEditorScreen({ routine }: { routine?: Routine }) {
   const {
-    step, title, descriptionHint, titleRef, name, description, items, existing,
+    step, title, descriptionHint, titleRef, screenRef, name, description, items, existing,
     moveNotice, saving, error, canContinue, canSave, hasInvalidExercises, discardOpen,
     keepEditing, discardChanges, back, continueFromName, setName, setDescription, add,
     rename, move, remove, update, addExercises, configure, save,
   } = useRoutineEditor(routine)
 
   return (
-    <div className="flex min-h-full flex-1 flex-col gap-5 pb-2">
+    <div ref={screenRef} className="flex min-h-full flex-1 flex-col gap-5 pb-2">
       <div>
         <IconButton
           variant="secondary"

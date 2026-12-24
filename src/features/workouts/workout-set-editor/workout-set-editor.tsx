@@ -1,3 +1,4 @@
+import { motion, useReducedMotion } from 'motion/react'
 import { Check, Circle, Keyboard, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react'
 import { Button } from '../../../components/forge/actions/button'
 import { IconButton } from '../../../components/forge/actions/icon-button'
@@ -14,6 +15,7 @@ export function WorkoutSetEditor({ exercise, onChange, inline = false }: {
   inline?: boolean
 }) {
   const editor = useSetEditor(exercise, onChange)
+  const reduced = useReducedMotion()
   const { current, select, expanded, setExpanded, changeSet, changeWeight, changeReps, toggle, remove, add, redo } = editor
 
   return (
@@ -25,7 +27,7 @@ export function WorkoutSetEditor({ exercise, onChange, inline = false }: {
           const label = `Série ${number}`
           const weight = set.weightKg?.toLocaleString('pt-BR')
           if (inline) return (
-            <li key={set.id}>
+            <motion.li key={set.id} layout={reduced ? false : "position"} transition={{ layout: { type: "spring", stiffness: 460, damping: 40 } }}>
               <Card className="flex flex-wrap items-center gap-2 p-2">
                 <span className="w-full px-1 text-xs font-semibold text-text-secondary">Série {number}</span>
                 <Input label={`Carga da série ${number} (kg)`} hideLabel kind="number" unit="kg"
@@ -35,15 +37,15 @@ export function WorkoutSetEditor({ exercise, onChange, inline = false }: {
                   className="w-24" defaultValue={set.reps} onChange={(event) => changeReps(set.id, event.target.value)} />
                 <IconButton variant="secondary" className={set.done ? 'text-primary' : 'text-text-secondary'}
                   aria-label={`${set.done ? 'Desmarcar' : 'Concluir'} série ${number}`}
-                  icon={set.done ? <Check aria-hidden="true" /> : <Circle aria-hidden="true" />} onClick={() => toggle(set)} />
+                  icon={set.done ? <Check className="forge-check-pop" aria-hidden="true" /> : <Circle aria-hidden="true" />} onClick={() => toggle(set)} />
                 <ConfirmationDialog title={`Remover série ${number}?`} description="O registro desta série será removido."
                   destructive confirmLabel="Remover" onConfirm={() => remove(set.id)}
                   trigger={<IconButton variant="ghost" aria-label={`Remover série ${number}`} icon={<Trash2 aria-hidden="true" />} />} />
               </Card>
-            </li>
+            </motion.li>
           )
           return (
-            <li key={set.id}>
+            <motion.li key={set.id} layout={reduced ? false : "position"} transition={{ layout: { type: "spring", stiffness: 460, damping: 40 } }}>
               <Card className={`grid gap-2 p-2 ${selected ? 'border-primary bg-primary-muted' : ''}`}>
                 <div className="flex items-center gap-1">
                   <Button
@@ -64,13 +66,13 @@ export function WorkoutSetEditor({ exercise, onChange, inline = false }: {
                     variant="secondary"
                     className={set.done ? 'text-primary' : 'text-text-secondary'}
                     aria-label={`${set.done ? 'Desmarcar' : 'Concluir'} série ${number}`}
-                    icon={set.done ? <Check aria-hidden="true" /> : <Circle aria-hidden="true" />}
+                    icon={set.done ? <Check className="forge-check-pop" aria-hidden="true" /> : <Circle aria-hidden="true" />}
                     onClick={() => toggle(set)}
                   />
                 </div>
                 {selected && (
                   <div id={`serie-${set.id}`} role="group" aria-label={`Valores da série ${number}`}
-                    className="grid gap-2 border-t border-control-border pt-2">
+                    className="forge-local-enter grid gap-2 border-t border-control-border pt-2">
                     <div className="grid gap-2 min-[380px]:grid-cols-2">
                       {expanded ? (
                         <>
@@ -109,7 +111,7 @@ export function WorkoutSetEditor({ exercise, onChange, inline = false }: {
                   </div>
                 )}
               </Card>
-            </li>
+            </motion.li>
           )
         })}
       </ol>

@@ -42,6 +42,10 @@ Shell do app persiste entre navegações. As páginas são compostas por compone
 
 Definir navegação interna de forma a preservar histórico, posição do scroll, campos e sessão ativa. Usar componentes web e assets locais autorizados.
 
+As rotas internas usam o mecanismo de View Transitions do React Router quando disponível: o navegador anima os snapshots, mantendo a árvore de rotas e o shell montados. Abas principais e navegadores sem suporte usam feedback curto, sem transformar ancestrais de elementos fixos. Alterações somente de query/hash não disparam transição de tela. O botão Voltar e os bloqueios de formulário continuam a cargo do router. Motion é usado nos indicadores, arrasto e microinterações; não deve atrasar operações de negócio.
+
+O WorkoutProvider mantém uma única biblioteca viva de exercícios e fichas durante a sessão da SPA. As leituras e gravações da biblioteca passam por uma fila para impedir snapshots antigos de sobrepor uma gravação recente. As telas revalidam em segundo plano sem retornar ao estado de carregamento após uma leitura bem-sucedida. IndexedDB continua sendo a fonte persistente e nenhuma migração é necessária.
+
 ## Local-first e PWA
 - IndexedDB é o candidato para dados estruturados; começar com adapter pequeno (API direta ou wrapper aprovado). Cache Storage e service worker são para assets do aplicativo, não o banco de treinos.
 - Landing pública em /, superfície instalada em /app/ como direção proposta. Manifest estável, scope/start_url coerentes, display standalone, ícones Forge, theme/background escuros, HTTPS em produção. Rotas internas e refresh de deep link devem resolver o shell corretamente.

@@ -1,10 +1,11 @@
-import { useNavigate, useParams } from 'react-router'
+import { useAppNavigate } from '../../../app/use-app-navigate'
+import { useParams } from 'react-router'
 import { useRoutineLibrary } from '../hooks/use-routine-library'
 
 export function useEditRoutineScreen() {
   const { routineId } = useParams()
   const { routines, status, retry } = useRoutineLibrary()
-  const navigate = useNavigate()
+  const navigate = useAppNavigate()
   const routine = routines.find(({ id }) => id === routineId)
 
   function back() {

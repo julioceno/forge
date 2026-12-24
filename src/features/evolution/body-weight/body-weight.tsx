@@ -15,7 +15,7 @@ export function BodyWeightScreen() {
   const first = items[0]
   const last = items.at(-1)
   return <div className="space-y-4 pb-4">
-    <Link to="/app/evolucao" className="text-sm text-primary">‹ Voltar</Link>
+    <Link viewTransition to="/app/evolucao" className="text-sm text-primary">‹ Voltar</Link>
     <h1 className="text-xl font-bold">Peso corporal</h1>
     {last ? <ChartCard title="Último registro" value={format.format(last.kg)} unit="kg"
       description={`${last.kg - first.kg >= 0 ? '+' : ''}${format.format(last.kg - first.kg)} kg desde o primeiro registro`}>

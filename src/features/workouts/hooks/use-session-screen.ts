@@ -1,5 +1,6 @@
+import { useAppNavigate } from '../../../app/use-app-navigate'
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import type { RegisteredExercise } from '../../exercises/exercise-schema'
 import { completed, freezeSession, moveExercise, resumeSession, snapshotExercise, updateExercise, type WorkoutExercise } from '../workout-model'
 import { useWorkout } from './use-workout'
@@ -7,7 +8,7 @@ import { useWorkout } from './use-workout'
 export function useSessionScreen() {
   const { session, ready, busy, update, close } = useWorkout()
   const { workoutExerciseId } = useParams()
-  const navigate = useNavigate()
+  const navigate = useAppNavigate()
   const [reorder, setReorder] = useState(false)
   const [reviewEditing, setReviewEditing] = useState(false)
   const [adding, setAdding] = useState(false)
@@ -26,7 +27,7 @@ export function useSessionScreen() {
 
   function open(item: WorkoutExercise) {
     update((value) => ({ ...value, selected: item.id }))
-    void navigate(`/app/treino/${item.id}`)
+    void navigate(`/app/treino/${item.id}`, { state: { forgeDirection: index >= 0 && exercises.findIndex(({ id }) => id === item.id) < index ? 'back' : 'forward' } })
   }
 
   function exit(pause: boolean) {

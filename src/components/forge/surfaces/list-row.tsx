@@ -1,5 +1,6 @@
 import { Check, ChevronRight } from 'lucide-react'
 import type { ComponentProps, ReactElement, ReactNode } from 'react'
+import { Link } from 'react-router'
 import { twMerge } from 'tailwind-merge'
 import { surface } from './card'
 import { IconTile } from './icon-tile'
@@ -26,7 +27,7 @@ type ListRowProps = RowAction & {
 export function ListRow({
   title, description, icon, iconAccent, compactIcon, secondaryAction, trailing, href, onClick, wrapAction, selected, chevron = selected === undefined, inset, elevated, className,
 }: ListRowProps) {
-  const rowClass = twMerge('tap-control flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-[inherit] px-3 py-2 text-left active:bg-primary-muted',
+  const rowClass = twMerge('tap-control forge-row-press flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-[inherit] px-3 py-2 text-left active:bg-primary-muted',
     secondaryAction && 'rounded-r-none', compactIcon && 'gap-2')
   const content = (
     <>
@@ -46,7 +47,9 @@ export function ListRow({
   )
 
   const action = href !== undefined
-    ? <a className={rowClass} href={href} onClick={onClick}>{content}</a>
+    ? href.startsWith('/app/') || href === '/app'
+      ? <Link viewTransition className={rowClass} to={href} onClick={onClick}>{content}</Link>
+      : <a className={rowClass} href={href} onClick={onClick}>{content}</a>
     : onClick || wrapAction
       ? <button className={rowClass} type="button" aria-pressed={selected} onClick={onClick}>{content}</button>
       : <div className={rowClass}>{content}</div>

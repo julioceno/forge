@@ -1,12 +1,13 @@
+import { useAppNavigate } from '../../../app/use-app-navigate'
 import { useEffect, useRef } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { useRouteQuery } from '../../../app/use-route-query'
 import { useExerciseLibrary } from '../hooks/use-exercise-library'
 import { exerciseGroup, filterExercises } from '../exercise-search/exercise-search'
 
 export function useExerciseLibraryScreen() {
   const { exercises, status, retry, savedId, dismissSaved } = useExerciseLibrary()
-  const navigate = useNavigate()
-  const [params, setParams] = useSearchParams()
+  const navigate = useAppNavigate()
+  const [params, setParams] = useRouteQuery()
   const handledSave = useRef<string | undefined>(undefined)
   const query = params.get('q') ?? ''
   const group = exerciseGroup(params.get('grupo'))
@@ -15,7 +16,7 @@ export function useExerciseLibraryScreen() {
   useEffect(() => {
     if (!savedId || handledSave.current === savedId) return
     handledSave.current = savedId
-    setParams({}, { replace: true })
+    setParams({})
     document.getElementById('conteudo-app')?.scrollTo({ top: 0 })
   }, [savedId, setParams])
 
@@ -23,7 +24,7 @@ export function useExerciseLibraryScreen() {
     const next = new URLSearchParams(params)
     if (value) next.set(name, value)
     else next.delete(name)
-    setParams(next, { replace: true })
+    setParams(next)
   }
 
   function openExercise(path: string) {
@@ -32,7 +33,7 @@ export function useExerciseLibraryScreen() {
   }
 
   function clearFilters() {
-    setParams({}, { replace: true })
+    setParams({})
   }
 
   return {

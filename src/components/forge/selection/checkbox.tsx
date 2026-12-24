@@ -11,7 +11,7 @@ export function Checkbox({ label, unavailable, ...props }: ChoiceLabel & Compone
     <label htmlFor={id} className={choiceLabel}>
       <CheckboxBase.Root {...props} id={id} className={twMerge(choiceStyle,
         'grid size-6 place-items-center rounded-md data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-text-on-primary disabled:data-[state=checked]:border-control-border disabled:data-[state=checked]:bg-border disabled:data-[state=checked]:text-text-secondary', props.className)}>
-        <CheckboxBase.Indicator><Check aria-hidden="true" className="size-4 stroke-3" /></CheckboxBase.Indicator>
+        <CheckboxBase.Indicator className="forge-check-pop"><Check aria-hidden="true" className="size-4 stroke-3" /></CheckboxBase.Indicator>
       </CheckboxBase.Root>
       {label}{unavailable && <Unavailable />}
     </label>
