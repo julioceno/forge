@@ -1,5 +1,10 @@
 import { ChartNoAxesColumnIncreasing, Dumbbell, House, Layers, Settings } from 'lucide-react'
-import { type ReactNode } from 'react'
+import { useContext, type ReactNode } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { useLocation } from 'react-router'
+import { UpdateNotice } from '../components/forge/interface/update-notice'
+import { WorkoutContext } from '../features/workouts/hooks/workout-context'
+import { usePwaUpdate } from './use-pwa-update'
 import { Outlet } from 'react-router'
 import { twMerge } from 'tailwind-merge'
 import { IconButton } from '../components/forge/actions/icon-button'
@@ -27,6 +32,10 @@ const previewNavigation = [
 
 export function AppShell({ children }: { children?: ReactNode }) {
   const preview = children !== undefined
+  const location = useLocation()
+  const workout = useContext(WorkoutContext)
+  const update = usePwaUpdate(!preview, Boolean(workout?.session), location.pathname)
+  const reducedMotion = useReducedMotion()
   const appBehavior = useNativeAppBehavior(!preview)
   const { notice, main, atHome, active, detail, inWorkout, showSettings, changePage, rememberScroll } = useAppShell(preview, mainNavigation)
 
@@ -46,6 +55,15 @@ export function AppShell({ children }: { children?: ReactNode }) {
         {!preview && <ActiveWorkoutIndicator />}
       </div>
       {!preview && <div className="mx-auto flex w-full max-w-xl justify-end px-4 empty:hidden"><RestTimerSheet insideWorkout={inWorkout} /></div>}
+      <AnimatePresence initial={false} onExitComplete={update.applyAfterExit}>
+        {update.visible && <motion.div key="pwa-update" className="pointer-events-none fixed inset-x-0 top-0 z-50 mx-auto w-full max-w-xl px-4 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6"
+          initial={reducedMotion ? false : { y: -24, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={reducedMotion ? { opacity: 0 } : { y: -24, opacity: 0, transition: { duration: 0.25, ease: 'easeOut' } }}
+          transition={{ duration: reducedMotion ? 0 : 0.3, ease: 'easeOut' }}>
+          <div className="pointer-events-auto"><UpdateNotice onUpdate={update.requestUpdate} onDismiss={update.dismiss} loading={update.applying} /></div>
+        </motion.div>}
+      </AnimatePresence>
       <main
         ref={main}
         id="conteudo-app"

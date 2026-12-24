@@ -13,6 +13,7 @@ export function InterfaceStates({ announce }: { announce: (message: string) => v
   const [retried, setRetried] = useState(false)
   const [online, setOnline] = useState(false)
   const [updated, setUpdated] = useState(false)
+  const [showUpdate, setShowUpdate] = useState(true)
   const showExercise = () => announce('Supino reto')
 
   return (
@@ -37,7 +38,9 @@ export function InterfaceStates({ announce }: { announce: (message: string) => v
             action={{ label: 'Tentar novamente', onClick: () => setOnline(true) }} />}
       </Panel>
       <Panel bare title="Atualização disponível" className="md:col-span-2">
-        <UpdateNotice current={updated} onUpdate={() => setUpdated(true)} />
+        {showUpdate && <UpdateNotice current={updated} onUpdate={() => setUpdated(true)}
+          onDismiss={() => setShowUpdate(false)} />}
+        {!showUpdate && <Button variant="secondary" onClick={() => setShowUpdate(true)}>Mostrar aviso</Button>}
       </Panel>
     </div>
   )
