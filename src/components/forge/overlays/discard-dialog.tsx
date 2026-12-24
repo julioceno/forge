@@ -10,11 +10,11 @@ export function DiscardDialog({ open, onKeep, onDiscard, saving, description }: 
   return (
     <AlertDialog.Root open={open} onOpenChange={changeOpen}>
       <AlertDialog.Portal>
-        <AlertDialog.Overlay className="fixed inset-0 z-40 bg-black/75" />
+        <AlertDialog.Overlay className="forge-sheet-overlay fixed inset-0 z-40 bg-black/75" />
         <AlertDialog.Content
           onOpenAutoFocus={saveFocus}
           onCloseAutoFocus={restoreFocus}
-          className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-panel border border-control-border bg-surface p-5"
+          className="forge-dialog fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-panel border border-control-border bg-surface p-5"
         >
           <AlertDialog.Title className="text-xl font-bold">Descartar alterações?</AlertDialog.Title>
           <AlertDialog.Description className="mt-2 text-sm text-text-secondary">

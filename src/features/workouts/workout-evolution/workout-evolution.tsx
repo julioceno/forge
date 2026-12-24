@@ -17,7 +17,7 @@ export function WorkoutEvolution() {
       <section aria-labelledby="evolution-history-title" className="space-y-2">
         <div className="flex items-center justify-between gap-2">
           <h2 id="evolution-history-title" className="text-lg font-bold">Treinos recentes</h2>
-          <Link
+          <Link viewTransition
             to="/app/historico"
             className="tap-control inline-flex min-h-11 shrink-0 items-center gap-1 rounded-control px-2 text-sm font-semibold text-primary active:bg-primary-muted"
           >

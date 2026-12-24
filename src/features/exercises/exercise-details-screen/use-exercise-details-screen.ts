@@ -1,5 +1,6 @@
+import { useAppNavigate } from '../../../app/use-app-navigate'
 import { useState } from 'react'
-import { useLocation, useNavigate, useParams } from 'react-router'
+import { useLocation, useParams } from 'react-router'
 import { ExerciseInRoutineError } from '../../../storage/exercise-library'
 import { useExerciseLibrary } from '../hooks/use-exercise-library'
 
@@ -7,7 +8,7 @@ export function useExerciseDetailsScreen() {
   const { exerciseId } = useParams()
   const { exercises, status, retry, remove } = useExerciseLibrary()
   const [deleteError, setDeleteError] = useState('')
-  const navigate = useNavigate()
+  const navigate = useAppNavigate()
   const location = useLocation()
   const exercise = exercises.find((item) => item.id === exerciseId)
 

@@ -67,14 +67,14 @@ body:has([data-forge-app]) :where(input, textarea, [contenteditable]:read-write,
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .forge-sheet[data-state="open"] { animation: forge-slide 220ms ease-out both; }
-  .forge-sheet[data-state="closed"] { animation: forge-slide-out 180ms ease-in both; }
-  .forge-sheet-overlay[data-state="open"] { animation: forge-fade 200ms ease-out both; }
-  .forge-sheet-overlay[data-state="closed"] { animation: forge-fade-out 180ms ease-in both; }
+  .forge-sheet[data-state="open"] { animation: forge-slide 280ms var(--forge-ease) both; }
+  .forge-sheet[data-state="closed"] { animation: forge-slide-out 210ms var(--forge-exit) both; pointer-events: none; }
+  .forge-sheet-overlay[data-state="open"] { animation: forge-fade 220ms var(--forge-ease) both; }
+  .forge-sheet-overlay[data-state="closed"] { animation: forge-fade-out 210ms var(--forge-exit) both; }
 }
 
-@keyframes forge-slide { from { transform: translateY(100%); } to { transform: translateY(0); } }
-@keyframes forge-slide-out { from { transform: translateY(0); } to { transform: translateY(100%); } }
+@keyframes forge-slide { from { translate: 0 100%; } to { translate: 0 0; } }
+@keyframes forge-slide-out { from { translate: 0 0; } to { translate: 0 100%; } }
 @keyframes forge-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes forge-fade-out { from { opacity: 1; } to { opacity: 0; } }
 
@@ -101,4 +101,94 @@ body:has([data-forge-app]) {
       font-size: max(16px, 1em);
     }
   }
+}
+
+/* Shared mobile motion language. Only compositor-friendly properties drive
+   route/overlay transitions; never transform an ancestor of a fixed app bar. */
+:root {
+  --forge-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --forge-exit: cubic-bezier(0.4, 0, 0.8, 1);
+  --forge-route-time: 260ms;
+  --forge-tap-time: 110ms;
+}
+
+[data-forge-page] { view-transition-name: forge-page; }
+[data-forge-app] [data-forge-bottom-nav] { view-transition-name: forge-nav; }
+[data-forge-app] [data-forge-fixed-footer] { view-transition-name: forge-footer; }
+
+::view-transition { pointer-events: none; }
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-group(forge-page),
+::view-transition-group(forge-nav),
+::view-transition-group(forge-footer) { animation: none; }
+::view-transition-old(root),
+::view-transition-old(forge-nav),
+::view-transition-old(forge-footer) { opacity: 0; animation: none; }
+::view-transition-new(root),
+::view-transition-new(forge-nav),
+::view-transition-new(forge-footer) { animation: none; }
+::view-transition-group(forge-page) { overflow: clip; }
+::view-transition-group(forge-nav),
+::view-transition-group(forge-footer) { z-index: 2; }
+::view-transition-old(forge-page),
+::view-transition-new(forge-page) {
+  animation-duration: var(--forge-route-time);
+  animation-timing-function: var(--forge-ease);
+  animation-fill-mode: both;
+  mix-blend-mode: normal;
+  background: var(--color-background);
+}
+:root[data-forge-navigation="forward"]::view-transition-old(forge-page) { animation-name: forge-page-under-left; }
+:root[data-forge-navigation="forward"]::view-transition-new(forge-page) { animation-name: forge-page-push; }
+:root[data-forge-navigation="back"]::view-transition-old(forge-page) { animation-name: forge-page-pop; z-index: 1; }
+:root[data-forge-navigation="back"]::view-transition-new(forge-page) { animation-name: forge-page-under-right; }
+:root[data-forge-navigation="tab"]::view-transition-old(forge-page) { animation: forge-fade-out 140ms ease-out both; }
+:root[data-forge-navigation="tab"]::view-transition-new(forge-page) { animation: forge-fade 180ms ease-out both; }
+
+@keyframes forge-page-push { from { transform: translateX(100%); box-shadow: -12px 0 30px #0005; } to { transform: translateX(0); box-shadow: none; } }
+@keyframes forge-page-pop { from { transform: translateX(0); box-shadow: -12px 0 24px #0004; } to { transform: translateX(100%); box-shadow: none; } }
+@keyframes forge-page-under-left { from { transform: translateX(0); opacity: 1; } to { transform: translateX(-23%); opacity: 0.72; } }
+@keyframes forge-page-under-right { from { transform: translateX(-23%); opacity: 0.72; } to { transform: translateX(0); opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0s !important; }
+  ::view-transition-old(forge-page) { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .forge-press {
+    transition: scale var(--forge-tap-time) var(--forge-ease), background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+  .forge-press:active:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]) { scale: 0.97; }
+  .forge-row-press {
+    transition: scale var(--forge-tap-time) var(--forge-ease), background-color 130ms ease;
+  }
+  .forge-row-press:active:not(:disabled) { scale: 0.985; }
+  .forge-choice {
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+  .forge-check-pop { animation: forge-check-in 180ms var(--forge-ease) both; }
+  .forge-local-enter { animation: forge-local-in 180ms var(--forge-ease) both; }
+  .forge-dialog[data-state="open"] { animation: forge-dialog-in 230ms var(--forge-ease) both; }
+  .forge-dialog[data-state="closed"] { animation: forge-dialog-out 150ms var(--forge-exit) both; pointer-events: none; }
+  .forge-toast[data-state="open"] { animation: forge-toast-in 250ms var(--forge-ease) both; }
+  .forge-toast[data-state="closed"] { animation: forge-toast-out 160ms var(--forge-exit) both; }
+  .forge-toast[data-swipe="end"] { animation: forge-toast-swipe 160ms var(--forge-exit) both; }
+  .forge-toast[data-swipe="move"] { animation: none; }
+  .forge-tab-panel[data-state="active"] { animation: forge-local-in 160ms var(--forge-ease) both; }
+}
+
+@keyframes forge-check-in { from { opacity: 0.5; scale: 0.72; } to { opacity: 1; scale: 1; } }
+@keyframes forge-local-in { from { opacity: 0.48; } to { opacity: 1; } }
+@keyframes forge-dialog-in { from { opacity: 0; scale: 0.95; } to { opacity: 1; scale: 1; } }
+@keyframes forge-dialog-out { from { opacity: 1; scale: 1; } to { opacity: 0; scale: 0.97; } }
+@keyframes forge-toast-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes forge-toast-out { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(8px); } }
+@keyframes forge-toast-swipe { from { transform: translateX(var(--radix-toast-swipe-end-x)); } to { transform: translateX(110%); opacity: 0; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* IndexedDB reads usually complete within one frame; do not flash skeletons. */
+  .forge-loading-rows { animation: forge-fade 140ms ease-out 110ms both; }
 }

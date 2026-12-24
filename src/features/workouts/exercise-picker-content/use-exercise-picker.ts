@@ -1,11 +1,10 @@
 import { useEffect, useState, type SubmitEvent } from 'react'
-import { saveExercise } from '../../../storage/exercise-library'
 import { exerciseSchema, type RegisteredExercise } from '../../exercises/exercise-schema'
 import { filterExercises } from '../../exercises/exercise-search/exercise-search'
 import { useWorkout } from '../hooks/use-workout'
 
 export function useExercisePicker(onPick: (exercise: RegisteredExercise) => void) {
-  const { exercises, refreshLibrary } = useWorkout()
+  const { exercises, refreshLibrary, registerExercise } = useWorkout()
   const [query, setQuery] = useState('')
   const [group, setGroup] = useState('')
   const [creating, setCreating] = useState(false)
@@ -24,7 +23,7 @@ export function useExercisePicker(onPick: (exercise: RegisteredExercise) => void
     setSaving(true)
     setError('')
     try {
-      onPick(await saveExercise(parsed.data))
+      onPick(await registerExercise(parsed.data))
     } catch {
       setError('Não foi possível cadastrar. Confira se o exercício já existe.')
     } finally {

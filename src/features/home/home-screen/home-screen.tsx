@@ -54,15 +54,15 @@ export function HomeScreen({ name, workout, workoutAction, progress = emptyProgr
               <p className="mt-3 text-sm text-text-secondary">As métricas exibidas são exemplos.</p>
             </BottomSheet>
           ) : (
-            <Link to="/app/evolucao" className="tap-control inline-flex min-h-11 items-center rounded-control px-2 text-sm font-semibold text-primary active:bg-primary-muted">
+            <Link viewTransition to="/app/evolucao" className="tap-control inline-flex min-h-11 items-center rounded-control px-2 text-sm font-semibold text-primary active:bg-primary-muted">
               Ver evolução
             </Link>
           )}
         </div>
         <HomeProgress data={progress} />
-        {stats && <Link to="/app/evolucao/constancia" className="block"><WeeklyActivity total={stats.thisWeek} days={days} /></Link>}
+        {stats && <Link viewTransition to="/app/evolucao/constancia" className="block"><WeeklyActivity total={stats.thisWeek} days={days} /></Link>}
         {stats && stats.current > 0 && <p className="text-xs text-text-secondary">{stats.current} semanas de constância</p>}
-        {latestRecord && <Link to={`/app/evolucao/exercicio/${latestRecord.exerciseId}`}
+        {latestRecord && <Link viewTransition to={`/app/evolucao/exercicio/${latestRecord.exerciseId}`}
           className="block text-xs text-primary">Último recorde · {latestRecord.name} · {latestRecord.kind}</Link>}
       </section>
       <section id="treinos" aria-labelledby="treinos-titulo" className="scroll-mt-3 space-y-3">

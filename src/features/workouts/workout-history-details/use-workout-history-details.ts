@@ -1,8 +1,9 @@
-import { useNavigate, useParams, useSearchParams } from 'react-router'
+import { useAppNavigate } from '../../../app/use-app-navigate'
+import { useParams, useSearchParams } from 'react-router'
 import { useWorkout } from '../hooks/use-workout'
 
 export function useWorkoutHistoryDetails() {
-  const navigate = useNavigate()
+  const navigate = useAppNavigate()
   const { id } = useParams()
   const [params] = useSearchParams()
   const { ready, history, removeRecord } = useWorkout()

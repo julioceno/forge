@@ -21,7 +21,7 @@ export function ExerciseEvolution() {
   const data = metrics.map((item) => ({ label: date(item.record.performedAt), value: item[indicator as 'load' | 'volume' | 'reps'] }))
   return (
     <div className="space-y-4 pb-4">
-      <Link to="/app/evolucao?aba=exercicios" className="text-sm text-primary">‹ Voltar</Link>
+      <Link viewTransition to="/app/evolucao?aba=exercicios" className="text-sm text-primary">‹ Voltar</Link>
       <h1 className="text-2xl font-bold">{exercise.name}</h1>
       <p className="text-sm text-text-secondary">{exercise.muscle} · {exercise.equipment}</p>
       <div className="grid grid-cols-2 gap-2">
@@ -42,7 +42,7 @@ export function ExerciseEvolution() {
       <section className="space-y-2">
         <h2 className="text-sm font-semibold">Últimas execuções</h2>
         {metrics.toReversed().map((item) => (
-          <Link key={item.record.id} to={`/app/historico/${item.record.id}`}
+          <Link viewTransition key={item.record.id} to={`/app/historico/${item.record.id}`}
             className="flex min-h-12 items-center justify-between rounded-control bg-surface px-3 text-sm">
             <span>{date(item.record.performedAt)}<small className="block text-text-secondary">{item.sets} séries · {item.reps} reps</small></span>
             <strong>{format.format(item.load)} kg ›</strong>

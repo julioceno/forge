@@ -31,8 +31,8 @@ export function SessionExercise({ state }: { state: Screen }) {
         </div>
       </div>
       {!exercise.skipped && completed(exercise) && (
-        <p role="status" className="flex items-center gap-2 rounded-control bg-primary-muted p-3 text-primary motion-safe:animate-in motion-safe:fade-in">
-          <CircleCheck size={20} aria-hidden="true" /> Exercício concluído
+        <p role="status" className="flex items-center gap-2 rounded-control bg-primary-muted p-3 text-primary forge-local-enter">
+          <CircleCheck className="forge-check-pop" size={20} aria-hidden="true" /> Exercício concluído
         </p>
       )}
       {previousSets.length > 0 && <PreviousWorkoutSummary summary={`${previousSets[0].weightKg === undefined ? 'Sem carga' : `${previousSets[0].weightKg} kg`} · ${previousSets[0].reps} repetições`}>
@@ -40,7 +40,7 @@ export function SessionExercise({ state }: { state: Screen }) {
           {previousSets.map((set, index) => <p key={set.id} className="text-sm">
             Série {index + 1} · {set.weightKg === undefined ? 'Sem carga' : `${set.weightKg} kg`} · {set.reps} repetições
           </p>)}
-          <Link to={`/app/evolucao/exercicio/${exercise.exerciseId}`} className="inline-flex min-h-11 items-center text-sm text-primary">
+          <Link viewTransition to={`/app/evolucao/exercicio/${exercise.exerciseId}`} className="inline-flex min-h-11 items-center text-sm text-primary">
             Ver evolução completa
           </Link>
         </div>

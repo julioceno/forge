@@ -1,12 +1,12 @@
+import { useAppNavigate } from '../../../app/use-app-navigate'
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router'
 import { workoutProgress } from '../workout-progress'
 import { resumeSession } from '../workout-model'
 import { useWorkout } from '../hooks/use-workout'
 
 export function useWorkoutHome() {
   const { routines, history, refreshLibrary, ready, session, busy, update } = useWorkout()
-  const navigate = useNavigate()
+  const navigate = useAppNavigate()
   const [loaded, setLoaded] = useState(false)
   useEffect(() => {
     if (!ready || loaded) return

@@ -4,7 +4,7 @@ import type { ComponentProps, ReactNode } from 'react'
 import { twMerge } from 'tailwind-merge'
 
 const buttonStyle = cva(
-  'tap-control inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-control border border-transparent px-4 text-sm font-bold motion-safe:transition-colors disabled:cursor-default [&_svg]:size-5 [&_svg]:shrink-0',
+  'tap-control forge-press inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-control border border-transparent px-4 text-sm font-bold disabled:cursor-default [&_svg]:size-5 [&_svg]:shrink-0',
   {
     variants: {
       variant: {

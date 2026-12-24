@@ -1,16 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import { readExercises } from '../../../storage/exercise-library'
-import { readRoutines } from '../../../storage/routine-library'
 import { deleteWorkoutRecord, readWorkoutData, writeSession, writeWorkoutRecord } from '../../../storage/workout-library'
-import type { RegisteredExercise } from '../../exercises/exercise-schema'
+import { useWorkoutLibrary } from './use-workout-library'
 import type { Routine } from '../../routines/routine-schema'
 import { elapsedTime, makeWorkout, realizedRecord, type Session, type WorkoutRecord } from '../workout-model'
 
 export function useWorkoutState() {
   const [session, setSession] = useState<Session>()
   const [history, setHistory] = useState<WorkoutRecord[]>([])
-  const [exercises, setExercises] = useState<RegisteredExercise[]>([])
-  const [routines, setRoutines] = useState<Routine[]>([])
+  const library = useWorkoutLibrary()
+  const { refreshLibrary } = library
   const [ready, setReady] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -22,13 +20,6 @@ export function useWorkoutState() {
   function replace(next?: Session) {
     current.current = next
     setSession(next)
-  }
-
-  async function refreshLibrary() {
-    const [library, plans] = await Promise.all([readExercises(), readRoutines()])
-    setExercises(library)
-    setRoutines(plans)
-    return library
   }
 
   async function initialize() {
@@ -148,5 +139,5 @@ export function useWorkoutState() {
     void (ready ? flush() : initialize()).catch(() => setError('Não foi possível salvar ou recuperar o treino.'))
   }
 
-  return { session, history, exercises, routines, ready, busy, error, start, close, update, saveRecord, removeRecord, retry, refreshLibrary }
+  return { ...library, session, history, ready, busy, error, start, close, update, saveRecord, removeRecord, retry }
 }

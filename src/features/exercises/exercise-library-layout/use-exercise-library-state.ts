@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { deleteExercise, readExercises, saveExercise } from '../../../storage/exercise-library'
+import { useWorkout } from '../../workouts/hooks/use-workout'
 import type { ExerciseInput, RegisteredExercise } from '../exercise-schema'
 
 type ExerciseLibrary = {
@@ -13,42 +13,21 @@ type ExerciseLibrary = {
 }
 
 export function useExerciseLibraryState() {
-  const [exercises, setExercises] = useState<RegisteredExercise[]>([])
-  const [status, setStatus] = useState<ExerciseLibrary['status']>('loading')
-  const [revision, setRevision] = useState(0)
+  const { exercises, libraryStatus, refreshLibrary, registerExercise, removeExercise, retryLibrary } = useWorkout()
   const [savedId, setSavedId] = useState<string>()
 
-  useEffect(() => {
-    let active = true
-    readExercises().then((records) => {
-      if (!active) return
-      setExercises((current) => {
-        const merged = new Map([...records, ...current].map((exercise) => [exercise.id, exercise]))
-        return [...merged.values()].sort((a, b) => b.createdAt - a.createdAt)
-      })
-      setStatus('ready')
-    }, () => {
-      if (active) setStatus('error')
-    })
-    return () => { active = false }
-  }, [revision])
+  // Revalidate in the background; already-loaded rows stay on screen.
+  useEffect(() => { void refreshLibrary().catch(() => {}) }, [refreshLibrary])
 
   async function create(input: ExerciseInput) {
-    const exercise = await saveExercise(input)
-    setExercises((current) => [exercise, ...current])
+    const exercise = await registerExercise(input)
     setSavedId(exercise.id)
     return exercise
   }
 
-  async function remove(id: string) {
-    await deleteExercise(id)
-    setExercises((items) => items.filter((item) => item.id !== id))
-  }
-
   const value: ExerciseLibrary = {
-    exercises, status, create, remove, savedId,
-    retry: () => { setStatus('loading'); setRevision((current) => current + 1) },
-    dismissSaved: () => setSavedId(undefined),
+    exercises, status: libraryStatus, create, remove: removeExercise, savedId,
+    retry: retryLibrary, dismissSaved: () => setSavedId(undefined),
   }
   return value
 }

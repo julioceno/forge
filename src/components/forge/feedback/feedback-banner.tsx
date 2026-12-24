@@ -21,7 +21,7 @@ type FeedbackBannerProps = {
 export function FeedbackBanner({ title, description, variant, action, onClose }: FeedbackBannerProps) {
   const { Icon, card, tile } = variants[variant]
   return (
-    <Card className={`flex flex-wrap items-center gap-3 ${card}`}>
+    <Card className={`forge-local-enter flex flex-wrap items-center gap-3 ${card}`}>
       <IconTile className={tile}><Icon aria-hidden="true" /></IconTile>
       <div role={variant === 'error' ? 'alert' : 'status'} className="min-w-[9rem] flex-1">
         <p className="font-bold">{title}</p>

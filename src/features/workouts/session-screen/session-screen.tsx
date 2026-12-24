@@ -1,5 +1,5 @@
 import { ChevronLeft, Pause, Play } from 'lucide-react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
 import { Link } from 'react-router'
 import { Button } from '../../../components/forge/actions/button'
 import { IconButton } from '../../../components/forge/actions/icon-button'
@@ -16,7 +16,7 @@ export function SessionScreen() {
   const reduceMotion = useReducedMotion()
   const { ready, session, exercise, reviewEditing, overview, resume, exit } = state
   if (!ready) return <LoadingRows label="Recuperando treino" />
-  if (!session) return <Link className="text-primary" to="/app/fichas">Escolher ficha para treinar</Link>
+  if (!session) return <Link viewTransition className="text-primary" to="/app/fichas">Escolher ficha para treinar</Link>
   const showFooter = session.phase !== 'review'
   const view = session.phase === 'paused' ? 'pause' : session.phase === 'review' && !reviewEditing ? 'review' : exercise?.id ?? 'overview'
   return (
@@ -29,11 +29,10 @@ export function SessionScreen() {
         )}
         {view !== 'review' && <SessionMenu state={state} />}
       </div>
-      <AnimatePresence initial={false} mode="popLayout">
-        <motion.div key={view}
-          initial={reduceMotion ? false : { opacity: 0, x: view === 'overview' ? -12 : 12 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: reduceMotion ? 0 : 0.18 }}>
+      <motion.div key={view}
+        initial={reduceMotion ? false : { opacity: 0.88 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: reduceMotion ? 0 : 0.15 }}>
           {view === 'pause' ? (
             <div className="grid gap-4 py-8 text-center">
               <Pause className="mx-auto size-12 text-primary" aria-hidden="true" />
@@ -43,10 +42,9 @@ export function SessionScreen() {
           ) : view === 'review' ? <SessionReview state={state} />
             : view === 'overview' ? <SessionOverview state={state} />
               : <SessionExercise state={state} />}
-        </motion.div>
-      </AnimatePresence>
+      </motion.div>
       {showFooter && (
-        <footer className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
+        <footer data-forge-fixed-footer className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
           <div className="mx-auto w-full max-w-xl px-4 sm:px-6">
             <FinishWorkoutButton state={state} />
           </div>

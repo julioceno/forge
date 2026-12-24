@@ -2,7 +2,7 @@ import { Card } from '../surfaces/card'
 
 export function LoadingRows({ count = 3, label = 'Carregando exercícios' }: { count?: number; label?: string }) {
   return (
-    <Card role="status" className="border-control-border">
+    <Card role="status" className="forge-loading-rows border-control-border">
       <span className="sr-only">{label}</span>
       <div aria-hidden="true" className="divide-y divide-control-border">
         {Array.from({ length: count }, (_, index) => (

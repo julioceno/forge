@@ -1,3 +1,4 @@
+import { useAppNavigate } from '../../../app/use-app-navigate'
 import { muscles } from '../../exercises/exercise-schema'
 import { WeeklyGoalCard } from '../../../components/forge/analytics/weekly-goal-card'
 import { CalendarDays, Clock, Dumbbell, Layers, Trophy, Weight } from 'lucide-react'
@@ -11,7 +12,6 @@ import { VerticalBarChart } from '../../../components/forge/analytics/vertical-b
 import { WeeklyActivity } from '../../../components/forge/analytics/weekly-activity'
 import { MetricCard } from '../../../components/forge/surfaces/metric-card'
 import { LoadingRows } from '../../../components/forge/interface/loading-rows'
-import { useNavigate } from 'react-router'
 import { WorkoutHistoryList } from '../../workouts/workout-history-list/workout-history-list'
 import { exerciseSessions, exerciseMetrics } from '../model/analytics'
 import { useEvolutionHome } from './use-evolution-home'
@@ -23,7 +23,7 @@ const format = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 })
 
 export function EvolutionHome() {
   const state = useEvolutionHome()
-  const navigate = useNavigate()
+  const navigate = useAppNavigate()
   const { history, ready, tab, period, stats, metrics, records, weeks, changeTab, changePeriod, query, setQuery, muscle, setMuscle, weeklyTarget } = state
   const now = new Date()
   const days = names.map((name, index) => {
@@ -36,12 +36,12 @@ export function EvolutionHome() {
       <h1 className="text-2xl font-bold">Evolução</h1>
       <PeriodSelector label="Áreas da evolução" options={tabs} value={tab} onChange={changeTab} />
       {!ready ? <LoadingRows label="Carregando evolução" /> : tab === 'historico' ? (
-        <section className="space-y-3">
-          <Link className="text-sm font-semibold text-primary" to="/app/historico/novo">Registrar treino manualmente</Link>
+        <section key="historico" className="forge-local-enter space-y-3">
+          <Link viewTransition className="text-sm font-semibold text-primary" to="/app/historico/novo">Registrar treino manualmente</Link>
           {history.length ? <WorkoutHistoryList history={history} /> : <AnalyticsEmptyState title="Nenhum treino registrado" description="Seus treinos concluídos aparecerão aqui." />}
         </section>
       ) : tab === 'exercicios' ? (
-        <section className="space-y-2">
+        <section key="exercicios" className="forge-local-enter space-y-2">
           <input type="search" aria-label="Pesquisar exercícios" placeholder="Pesquisar exercícios"
             value={query} onChange={(event) => setQuery(event.target.value)}
             className="min-h-12 w-full rounded-control bg-surface px-3 text-sm" />
@@ -60,13 +60,13 @@ export function EvolutionHome() {
           }) : <AnalyticsEmptyState title="Sua evolução começa aqui" description="Conclua séries para acompanhar o desempenho de cada exercício." />}
         </section>
       ) : (
-        <>
-          <Link to="/app/evolucao/constancia" className="block rounded-panel bg-surface p-3">
+        <section key="visao" className="forge-local-enter space-y-4">
+          <Link viewTransition to="/app/evolucao/constancia" className="block rounded-panel bg-surface p-3">
             <p className="text-lg font-bold text-primary">{stats.current} {stats.current === 1 ? 'semana' : 'semanas'}</p>
             <p className="text-xs text-text-secondary">Treinando consecutivamente</p>
           </Link>
           <WeeklyActivity total={stats.thisWeek} days={days} />
-          {weeklyTarget && <Link to="/app/evolucao/constancia" className="block"><WeeklyGoalCard completed={stats.thisWeek} target={weeklyTarget} /></Link>}
+          {weeklyTarget && <Link viewTransition to="/app/evolucao/constancia" className="block"><WeeklyGoalCard completed={stats.thisWeek} target={weeklyTarget} /></Link>}
           <h2 className="text-sm font-semibold">Desempenho</h2>
           <PeriodSelector label="Período do desempenho" options={periods} value={String(period)} onChange={changePeriod} />
           <div className="grid grid-cols-2 gap-1.5">
@@ -84,7 +84,7 @@ export function EvolutionHome() {
           <AnalyticsNavigationRow href="/app/evolucao/distribuicao" title="Distribuição muscular" description="Séries por grupo muscular" icon={<Dumbbell />} />
           <AnalyticsNavigationRow href="/app/evolucao/constancia" title="Constância" description="Histórico de frequência" icon={<CalendarDays />} />
           <AnalyticsNavigationRow href="/app/evolucao/peso" title="Peso corporal" description="Histórico de medições" icon={<Weight />} />
-        </>
+        </section>
       )}
     </div>
   )

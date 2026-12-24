@@ -30,7 +30,7 @@ export function ConfirmationDialog({
         <AlertDialog.Overlay className="forge-sheet-overlay fixed inset-0 z-40 bg-black/75" />
         <AlertDialog.Content
           onCloseAutoFocus={onCloseAutoFocus}
-          className="fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-panel border border-control-border bg-surface p-5 text-center sm:p-6"
+          className="forge-dialog fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-panel border border-control-border bg-surface p-5 text-center sm:p-6"
         >
           <IconTile
             accent

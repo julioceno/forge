@@ -1,5 +1,6 @@
+import { useAppNavigate } from '../../../app/use-app-navigate'
 import { useRef, useState, type SubmitEvent } from 'react'
-import { useBeforeUnload, useBlocker, useLocation, useNavigate } from 'react-router'
+import { useBeforeUnload, useBlocker, useLocation } from 'react-router'
 import { DuplicateExerciseError } from '../../../storage/exercise-library'
 import { useExerciseLibrary } from '../hooks/use-exercise-library'
 import { exerciseSchema, type ExerciseInput } from '../exercise-schema'
@@ -9,7 +10,7 @@ const initial: FormValues = { name: '', muscle: '', equipment: '' }
 
 export function useExerciseForm() {
   const { create } = useExerciseLibrary()
-  const navigate = useNavigate()
+  const navigate = useAppNavigate()
   const location = useLocation()
   const [values, setValues] = useState<FormValues>(initial)
   const [saving, setSaving] = useState(false)
