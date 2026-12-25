@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 
 import { completeEmptyOnboarding } from '../helpers/onboarding'
+import { expectMuscleIcon, muscleNames } from '../helpers/muscle-icons'
 
 const listPath = '/app/exercicios'
 const save = () => cy.contains('button', 'Salvar exercício')
@@ -35,6 +36,29 @@ describe('US-001 — Biblioteca e cadastro de exercícios', () => {
     cy.visit('/app')
     completeEmptyOnboarding()
     cy.visit(listPath)
+  })
+
+  it('mostra os ícones dos grupos no cadastro e o ícone salvo na edição', () => {
+    openForm()
+    cy.contains('p', 'Grupo muscular').parent().find('button').first()
+      .should(($button) => expectMuscleIcon($button, 'Outros'))
+    cy.contains('button', 'Selecionar grupo muscular').click()
+    cy.get('[role=group][aria-label="Grupo muscular"]').within(() => {
+      for (const muscle of muscleNames) {
+        cy.contains('button', new RegExp(`^${muscle}$`))
+          .should(($button) => expectMuscleIcon($button, muscle))
+      }
+      cy.contains('button', /^Bíceps$/).click()
+    })
+    cy.contains('button', /^Bíceps$/)
+      .should(($button) => expectMuscleIcon($button, 'Bíceps'))
+    field().type('Rosca direta')
+    select('Selecionar equipamento', 'Barra')
+    save().click()
+    cy.contains('button', 'Rosca direta').click()
+    cy.get('[aria-label="Editar exercício"]').click()
+    cy.contains('button', /^Bíceps$/)
+      .should(($button) => expectMuscleIcon($button, 'Bíceps'))
   })
 
   it('lista o estado vazio e cadastra localmente sem aceitar campos em branco ou envio repetido', () => {
