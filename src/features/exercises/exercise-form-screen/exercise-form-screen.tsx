@@ -1,7 +1,8 @@
-import { BicepsFlexed, ChevronLeft, Dumbbell, Layers } from 'lucide-react'
+import { ChevronLeft, Dumbbell, Layers } from 'lucide-react'
 import { Button } from '../../../components/forge/actions/button'
 import { IconButton } from '../../../components/forge/actions/icon-button'
 import { EquipmentIcon } from '../../../components/forge/exercise/equipment-icon'
+import { MuscleIcon } from '../../../components/forge/exercise/muscle-icon'
 import { FeedbackBanner } from '../../../components/forge/feedback/feedback-banner'
 import { Input } from '../../../components/forge/fields/input'
 import { Card } from '../../../components/forge/surfaces/card'
@@ -45,7 +46,7 @@ export function ExerciseFormScreen({ exercise }: { exercise?: RegisteredExercise
         label="Grupo muscular"
         value={values.muscle}
         options={muscles}
-        renderIcon={() => <BicepsFlexed aria-hidden="true" />}
+        renderIcon={(option) => <MuscleIcon type={option} />}
         onChange={(muscle) => update({ muscle })}
       />
       <ExerciseOptionSheet

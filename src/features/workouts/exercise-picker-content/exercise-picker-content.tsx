@@ -1,5 +1,6 @@
 import { Button } from '../../../components/forge/actions/button'
 import { EquipmentIcon } from '../../../components/forge/exercise/equipment-icon'
+import { MuscleIcon } from '../../../components/forge/exercise/muscle-icon'
 import { Input } from '../../../components/forge/fields/input'
 import { ListRow } from '../../../components/forge/surfaces/list-row'
 import { ExerciseOptionSheet } from '../../exercises/exercise-option-sheet/exercise-option-sheet'
@@ -17,7 +18,7 @@ export function ExercisePickerContent({ onPick }: { onPick: (exercise: Registere
         <form className="grid gap-3" onSubmit={submit}>
           <Input label="Nome do exercício" value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
           <ExerciseOptionSheet label="Grupo muscular" value={draft.muscle as (typeof muscles)[number] | ''} options={muscles}
-            onChange={(muscle) => setDraft({ ...draft, muscle })} renderIcon={() => null} />
+            onChange={(muscle) => setDraft({ ...draft, muscle })} renderIcon={(option) => <MuscleIcon type={option} />} />
           <ExerciseOptionSheet label="Equipamento" value={draft.equipment as (typeof equipmentOptions)[number] | ''} options={equipmentOptions}
             onChange={(equipment) => setDraft({ ...draft, equipment })}
             renderIcon={(equipment) => equipment && <EquipmentIcon equipment={equipment} />} />

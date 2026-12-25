@@ -151,6 +151,40 @@ describe('Backup local do Forge', () => {
     cy.contains('4 treinos').should('be.visible')
   })
 
+
+  it('restaura e exporta equipamentos novos junto com histórico antigo', () => {
+    cy.visit(backupPath)
+    const updated = {
+      ...fixture,
+      exercises: [{ ...exampleExercise, equipment: 'Hack squat' }],
+      history: [{ ...fixture.history[0], exercises: [
+        fixture.history[0].exercises[0],
+        { ...fixture.history[0].exercises[0], id: 'new-snapshot', equipment: 'Mesa flexora' },
+      ] }],
+    }
+    choose(updated)
+    cy.contains('Arquivo válido').should('be.visible')
+    cy.contains('button', 'Continuar').click()
+    cy.get('[role=dialog]').contains('button', 'Substituir e restaurar').click()
+    cy.contains('Backup restaurado com sucesso.').should('be.visible')
+    cy.window().then((win) => {
+      Object.defineProperty(win.navigator, 'canShare', { configurable: true, value: () => false })
+      cy.stub(win.URL, 'createObjectURL').callsFake(() => 'blob:forge-test').as('exportedFile')
+      cy.stub(win.HTMLAnchorElement.prototype, 'click')
+    })
+    cy.contains('button', 'Exportar backup').click()
+    cy.get('[role=dialog]').contains('button', 'Salvar arquivo').click()
+    cy.get('@exportedFile').should('have.been.calledOnce').then((stub) => {
+      const file = (stub as unknown as sinon.SinonStub).firstCall.args[0] as File
+      return file.text().then((content) => {
+        const saved = JSON.parse(content)
+        expect(saved.exercises[0].equipment).to.eq('Hack squat')
+        expect(saved.history[0].exercises.map((item: { equipment: string }) => item.equipment))
+          .to.deep.eq(['Barra', 'Mesa flexora'])
+      })
+    })
+  })
+
   it('rejeita arquivo malformado, versão incompatível e vínculo inválido sem alterar o banco', () => {
     cy.visit(backupPath)
     choose('não é JSON')

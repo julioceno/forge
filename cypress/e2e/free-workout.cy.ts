@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 
 import { completeEmptyOnboarding } from '../helpers/onboarding'
+import { expectMuscleIcon, muscleNames } from '../helpers/muscle-icons'
 
 const routine = {
   id: 'push', name: 'Push A', createdAt: 1,
@@ -125,9 +126,16 @@ describe('Treino livre', () => {
     button('Cadastrar novo exercício').click()
     cy.get('[role="dialog"]').find('input').type('Flexão')
     button('Selecionar grupo muscular').click()
+    cy.get('[role="group"][aria-label="Grupo muscular"]').within(() => {
+      for (const muscle of muscleNames) {
+        cy.contains('button', new RegExp(`^${muscle}$`))
+          .should(($button) => expectMuscleIcon($button, muscle))
+      }
+    })
     cy.get('[role="group"][aria-label="Grupo muscular"]').contains('button', /^Peitoral$/).click()
+    button('Peitoral').should(($button) => expectMuscleIcon($button, 'Peitoral'))
     button('Selecionar equipamento').click()
-    cy.get('[role="group"][aria-label="Equipamento"]').contains('button', /^Peso corporal$/).click()
+    cy.get('[role="group"][aria-label="Equipamento"]').contains('button', /^Roda abdominal$/).click()
     button('Cadastrar e adicionar').should('be.enabled').click()
     cy.contains('h1', 'Flexão').should('be.visible')
     button('Finalizar treino').click()
@@ -138,6 +146,7 @@ describe('Treino livre', () => {
     inspectDatabase(({ routines, exercises, history, session }) => {
       expect(routines).to.have.length(0)
       expect(exercises).to.have.length(1)
+      expect(exercises[0]).to.include({ equipment: 'Roda abdominal' })
       expect(history).to.have.length(0)
       expect(session).to.equal(undefined)
     })
