@@ -14,6 +14,7 @@ import { RestTimerSheet } from '../features/workouts/rest-timer-sheet/rest-timer
 import { useAppShell } from './use-app-shell'
 import { useRouteMotion } from './use-route-motion'
 import { useNativeAppBehavior } from './use-native-app-behavior'
+import { useStartupReady } from './splash/use-startup-ready'
 
 const mainNavigation = [
   { value: 'inicio', label: 'Início', href: '/app', icon: <House aria-hidden="true" /> },
@@ -34,6 +35,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
   const preview = children !== undefined
   const location = useLocation()
   const workout = useContext(WorkoutContext)
+  useStartupReady(!preview && Boolean(workout?.ready || workout?.error))
   const update = usePwaUpdate(!preview, Boolean(workout?.session), location.pathname)
   const reducedMotion = useReducedMotion()
   const appBehavior = useNativeAppBehavior(!preview)

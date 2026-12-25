@@ -34,7 +34,7 @@ const Catalog = lazy(() => import('../design-system/catalog'))
 const router = createBrowserRouter(createRoutesFromElements(
   <>
     <Route path="/" element={<Suspense><LandingPage /></Suspense>} />
-    <Route path="/app" element={<AppEntry />}>
+    <Route path="/app" id="app-entry" element={<AppEntry />}>
       <Route index element={<WorkoutHome />} />
       <Route path="ajustes" element={<SettingsScreen />} />
       <Route path="ajustes/backup" element={<BackupScreen />} />
@@ -67,6 +67,8 @@ const router = createBrowserRouter(createRoutesFromElements(
     <Route path="*" element={<Navigate to="/" replace />} />
   </>,
 ))
+
+export const startsInApp = router.state.matches.some(({ route }) => route.id === 'app-entry')
 
 respectNativeHistoryMotion(router)
 const Provider = isAppleTouchDevice() ? DomRouterProvider : RouterProvider
