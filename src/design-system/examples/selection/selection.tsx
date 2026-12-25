@@ -44,6 +44,12 @@ export function Selection() {
           <RadioChoice value="outro" label="Outro" disabled unavailable />
         </RadioChoices>
       </Panel>
+      <Panel title="Radio em cartão" className="sm:col-span-2">
+        <RadioChoices aria-label="Exemplo de seleção em cartão" defaultValue="ready" className="grid gap-3 sm:grid-cols-2">
+          <RadioChoice variant="card" value="ready" label="Biblioteca pronta" description="Exercícios comuns para começar." badge="Recomendado" icon={<Dumbbell />} />
+          <RadioChoice variant="card" value="empty" label="Começar do zero" description="Cadastre seus próprios exercícios." icon={<Grid2X2 />} />
+        </RadioChoices>
+      </Panel>
       <Panel title="Switch" className="sm:col-span-2">
         <div className="grid gap-2 sm:grid-cols-3">
           <SwitchExample label="Timer de descanso" initial />

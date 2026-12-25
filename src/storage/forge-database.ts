@@ -16,6 +16,9 @@ const migrations: readonly Migration[] = [
   (database) => {
     database.createObjectStore('bodyWeights', { keyPath: 'id' })
   },
+  (database) => {
+    database.createObjectStore('preferences')
+  },
 ]
 
 export class ForgeDatabase {

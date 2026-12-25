@@ -1,7 +1,11 @@
 /// <reference types="cypress" />
 
+import { completeEmptyOnboarding } from '../helpers/onboarding'
+
 describe('Jornada de evolução', () => {
   beforeEach(() => {
+    cy.visit('/app')
+    completeEmptyOnboarding()
     cy.visit('/app/evolucao')
   })
 

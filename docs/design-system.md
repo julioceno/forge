@@ -43,3 +43,6 @@ Rota de desenvolvimento/teste sugerida: `/design-system` (não incluída na nave
 
 ## Validação
 Antes da montagem de qualquer tela: inventário completo, componentes reutilizáveis implementados, catálogo navegável, suite Cypress verde, screenshots iniciais para revisão de Júlio e checklist de toque/scroll/teclado/animação nos dispositivos prioritários. Após aprovação das imagens, estabelecer baselines; mudanças visuais futuras detectadas automaticamente. Alterações intencionais precisam de revisão, não silenciosa regravação. Consulte testing.md.
+
+### Boas-vindas
+`StepIndicator` indica a etapa atual em segmentos e permite leitura por tecnologias assistivas. `RadioChoice` oferece a variante `card` com ícone, descrição e selo opcional; o seletor mantém comportamento Radix. As prévias e o layout de boas-vindas compõem os controles existentes e não simulam dados reais. A tela possui cabeçalho e rodapé fixos, área de conteúdo rolável e transições direcionais com movimento reduzido respeitado.

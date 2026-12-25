@@ -1,7 +1,11 @@
 /// <reference types="cypress" />
 
+import { completeEmptyOnboarding } from '../helpers/onboarding'
+
 describe('Aviso global de atualização', () => {
   it('acompanha as rotas, respeita a dispensa por tela e não aparece fora do app', () => {
+    cy.visit('/app')
+    completeEmptyOnboarding()
     cy.visit('/app/evolucao', {
       onBeforeLoad(win) {
         const worker = new EventTarget()

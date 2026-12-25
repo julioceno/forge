@@ -31,3 +31,10 @@ Capturar PNGs da interface em estados previsíveis. O comando `cy.screenshot()` 
 - `yarn cypress:open` abre o Cypress local. Os testes e os scripts de comparação visual entram com o catálogo.
 
 Fontes: [Testes visuais Cypress](https://docs.cypress.io/app/tooling/visual-testing), [cy.screenshot](https://docs.cypress.io/api/commands/screenshot), [Navegadores Cypress](https://docs.cypress.io/app/references/launching-browsers).
+
+### Boas-vindas e uso offline
+A suíte E2E cobre as três etapas, biblioteca opcional, migração de instalações existentes, recarga, aborto da transação e movimento reduzido. As jornadas anteriores inicializam uma biblioteca vazia pelas próprias boas-vindas, sem modificar suas asserções. Para testar o primeiro acesso offline contra o Service Worker real, execute `yarn build`, sirva o build com `yarn vite preview --host 127.0.0.1 --port 4173` e, em outro terminal, rode:
+```sh
+CYPRESS_CACHE_FOLDER=.cypress-cache yarn cypress run --browser chrome --spec cypress/production/onboarding.cy.ts --config 'baseUrl=http://127.0.0.1:4173,specPattern=cypress/production/**/*.cy.ts'
+```
+O teste exige um navegador Chromium. A instalação e a fluidez no iPhone e Android físicos ainda precisam de validação manual.

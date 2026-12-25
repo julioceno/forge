@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { completeEmptyOnboarding } from '../helpers/onboarding'
+
 describe('Comportamento nativo do PWA', () => {
   it('restringe viewport e menu contextual somente no aplicativo', () => {
     cy.visit('/')
@@ -12,6 +14,7 @@ describe('Comportamento nativo do PWA', () => {
       $app[0].dispatchEvent(event)
       expect(event.defaultPrevented).to.eq(true)
     })
+    completeEmptyOnboarding()
     cy.visit('/app/fichas/nova')
     cy.get('input').first().then(($input) => {
       const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true })

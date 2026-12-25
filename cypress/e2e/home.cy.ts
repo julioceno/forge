@@ -1,9 +1,12 @@
 /// <reference types="cypress" />
 
+import { completeEmptyOnboarding } from '../helpers/onboarding'
+
 describe('Início do Forge', () => {
   it('abre o app no estado inicial e navega pela tela sem recarregar', () => {
     cy.viewport(360, 740)
     cy.visit('/app')
+    completeEmptyOnboarding()
     cy.get('h1').should('contain.text', 'Bo')
     cy.contains('h2', 'Nenhuma ficha disponível').should('be.visible')
     cy.contains('button', 'Iniciar treino').should('be.disabled')
@@ -51,6 +54,7 @@ describe('Início do Forge', () => {
 
   it('protege o texto da interface e preserva a seleção nos campos', () => {
     cy.visit('/app')
+    completeEmptyOnboarding()
     cy.get('h1').should('have.css', 'user-select', 'none')
     cy.contains('button', 'Meus treinos').click()
     cy.get('[role=dialog]').contains('Suas fichas aparecerão aqui')
