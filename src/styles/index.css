@@ -101,6 +101,8 @@ body:has([data-forge-app]) {
 [data-forge-app] [data-forge-fixed-footer] { view-transition-name: forge-footer; }
 
 ::view-transition { pointer-events: none; }
+
+:root[data-forge-navigation="native"]::view-transition { display: none; }
 ::view-transition-group(root),
 ::view-transition-old(root),
 ::view-transition-new(root),

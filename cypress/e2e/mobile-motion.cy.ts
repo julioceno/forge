@@ -3,6 +3,27 @@
 export {}
 const listPath = '/app/exercicios'
 
+function seedExerciseLibrary() {
+  cy.visit('/')
+  cy.window().then((win) => new Cypress.Promise<void>((resolve, reject) => {
+    const remove = win.indexedDB.deleteDatabase('forge')
+    remove.onerror = () => reject(remove.error)
+    remove.onblocked = () => reject(new Error('Banco de teste em uso'))
+    remove.onsuccess = () => {
+      const open = win.indexedDB.open('forge', 1)
+      open.onerror = () => reject(open.error)
+      open.onupgradeneeded = () => {
+        const store = open.result.createObjectStore('exercises', { keyPath: 'id' })
+        store.createIndex('exerciseIdentity', ['normalizedName', 'muscle', 'equipment'], { unique: true })
+        for (let i = 1; i <= 24; i++) {
+          store.add({ id: String(i), name: `Exercício ${i}`, normalizedName: `exercicio ${i}`, equipment: 'Barra', muscle: 'Peitoral', createdAt: i })
+        }
+      }
+      open.onsuccess = () => { open.result.close(); resolve() }
+    }
+  }))
+}
+
 describe('Navegação mobile e continuidade de estado', () => {
   let emulatingReducedMotion = false
   afterEach(() => {
@@ -14,24 +35,7 @@ describe('Navegação mobile e continuidade de estado', () => {
     }))
   })
   beforeEach(() => {
-    cy.visit('/')
-    cy.window().then((win) => new Cypress.Promise<void>((resolve, reject) => {
-      const remove = win.indexedDB.deleteDatabase('forge')
-      remove.onerror = () => reject(remove.error)
-      remove.onblocked = () => reject(new Error('Banco de teste em uso'))
-      remove.onsuccess = () => {
-        const open = win.indexedDB.open('forge', 1)
-        open.onerror = () => reject(open.error)
-        open.onupgradeneeded = () => {
-          const store = open.result.createObjectStore('exercises', { keyPath: 'id' })
-          store.createIndex('exerciseIdentity', ['normalizedName', 'muscle', 'equipment'], { unique: true })
-          for (let i = 1; i <= 24; i++) {
-            store.add({ id: String(i), name: `Exercício ${i}`, normalizedName: `exercicio ${i}`, equipment: 'Barra', muscle: 'Peitoral', createdAt: i })
-          }
-        }
-        open.onsuccess = () => { open.result.close(); resolve() }
-      }
-    }))
+    seedExerciseLibrary()
     cy.visit(listPath)
     cy.get('output').should('have.text', '24 exercícios')
   })
@@ -147,5 +151,142 @@ describe('Navegação mobile e continuidade de estado', () => {
     cy.then(() => expect(snapshots).to.eq(0))
     cy.get('[aria-label="Voltar à biblioteca"]').click()
     cy.location('pathname').should('eq', listPath)
+  })
+})
+
+describe('Histórico nativo do iOS e botão Voltar do Forge', () => {
+  const ios = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
+  const path = '/app/exercicios'
+
+  beforeEach(() => {
+    seedExerciseLibrary()
+    cy.visit(path, {
+      onBeforeLoad(win) {
+        Object.defineProperty(win.navigator, 'userAgent', { configurable: true, value: ios })
+      },
+    })
+    cy.get('output').should('have.text', '24 exercícios')
+    cy.get('input[type=search]').should('be.visible')
+  })
+
+  it('não repete o snapshot nem o fade ao voltar pelo histórico, mas anima o botão interno', () => {
+    const snapshots: string[] = []
+    const fades: string[] = []
+    const animationNames: string[] = []
+    let finished = 0
+    let supportsSnapshots = false
+    cy.document().then((doc) => {
+      supportsSnapshots = typeof doc.startViewTransition === 'function'
+      if (supportsSnapshots) {
+        const start = doc.startViewTransition.bind(doc)
+        cy.stub(doc, 'startViewTransition').callsFake((options: Parameters<Document['startViewTransition']>[0]) => {
+          snapshots.push(doc.location.pathname)
+          const transition = start(options)
+          void transition.ready.then(() => {
+            for (const animation of doc.getAnimations()) {
+              if ('animationName' in animation) animationNames.push(String(animation.animationName))
+            }
+          }).catch(() => {})
+          void transition.finished.then(() => { finished += 1 }, () => { finished += 1 })
+          return transition
+        })
+      }
+      const main = doc.getElementById('conteudo-app')!
+      const animate = main.animate.bind(main)
+      cy.stub(main, 'animate').callsFake((...args: Parameters<Element['animate']>) => {
+        fades.push(doc.location.pathname)
+        return animate(...args)
+      })
+    })
+    cy.get('input[type=search]').type('24')
+    cy.contains('button', 'Exercício 24').click()
+    cy.location('pathname').should('eq', `${path}/24`)
+    cy.get('html').should('have.attr', 'data-forge-navigation', 'forward')
+    // Wait for the explicit push's snapshot before counting the POP.
+    cy.wrap(null).should(() => {
+      if (supportsSnapshots) expect(finished).to.be.greaterThan(0)
+    })
+    let beforeSnapshots = 0
+    let beforeFades = 0
+    cy.then(() => {
+      if (supportsSnapshots) expect(snapshots.length).to.be.greaterThan(0)
+      beforeSnapshots = snapshots.length
+      beforeFades = fades.length
+    })
+    cy.go('back')
+    cy.location('pathname').should('eq', path)
+    cy.get('html').should('have.attr', 'data-forge-navigation', 'native')
+    cy.get('input[type=search]').should('have.value', '24')
+    cy.then(() => {
+      expect(snapshots.length).to.eq(beforeSnapshots)
+      expect(fades.length).to.eq(beforeFades)
+    })
+    cy.contains('button', 'Exercício 24').click()
+    cy.location('pathname').should('eq', `${path}/24`)
+    cy.wrap(null).should(() => {
+      if (supportsSnapshots) expect(finished).to.eq(beforeSnapshots + 1)
+    })
+    cy.then(() => {
+      beforeSnapshots = snapshots.length
+      beforeFades = fades.length
+    })
+    cy.get('[aria-label="Voltar à biblioteca"]').click()
+    cy.location('pathname').should('eq', path)
+    cy.get('html').should('have.attr', 'data-forge-navigation', 'back')
+    cy.wrap(null).should(() => {
+      if (supportsSnapshots) {
+        expect(snapshots.length).to.eq(beforeSnapshots + 1)
+        expect(animationNames).to.include('forge-page-pop')
+      } else expect(fades.length).to.eq(beforeFades + 1)
+    })
+    cy.get('input[type=search]').should('have.value', '24')
+  })
+
+  it('preserva o formulário bloqueado e não reaproveita intenção de um botão cancelado', () => {
+    cy.contains('button', 'Adicionar novo exercício').click()
+    cy.get('input[name=exerciseName]').type('Rascunho')
+    cy.get('[aria-label="Voltar à biblioteca"]').click()
+    cy.get('[role=alertdialog]').should('be.visible').contains('button', 'Continuar editando').click()
+    cy.location('pathname').should('eq', `${path}/novo`)
+    cy.get('input[name=exerciseName]').should('have.value', 'Rascunho')
+    cy.go('back')
+    cy.get('[role=alertdialog]').should('be.visible').contains('button', 'Descartar').click()
+    cy.location('pathname').should('eq', path)
+    cy.get('html').should('have.attr', 'data-forge-navigation', 'native')
+    cy.get('output').should('have.text', '24 exercícios')
+  })
+
+  it('não anima o retorno nativo entre abas, mesmo sem um snapshot anterior', () => {
+    cy.get('nav[aria-label="Navegação principal"]').contains('Fichas').click()
+    cy.contains('Nenhuma ficha cadastrada').should('be.visible')
+    cy.go('back')
+    cy.location('pathname').should('eq', path)
+    cy.get('html').should('have.attr', 'data-forge-navigation', 'native')
+    cy.get('output').should('have.text', '24 exercícios')
+    cy.go('forward')
+    cy.location('pathname').should('eq', '/app/fichas')
+    cy.get('html').should('have.attr', 'data-forge-navigation', 'native')
+    cy.contains('Nenhuma ficha cadastrada').should('be.visible')
+  })
+
+  it('mantém treino livre e séries registradas ao voltar pelo histórico do iPhone', () => {
+    cy.get('nav[aria-label="Navegação principal"]').contains('Início').click()
+    cy.contains('button', /^Treino livre$/).should('be.enabled').click()
+    cy.contains('h1', 'Treino livre').should('be.visible')
+    cy.contains('button', 'Adicionar exercício').click()
+    cy.get('[role=dialog]').contains('button', 'Exercício 24').click()
+    cy.contains('h1', 'Exercício 24').should('be.visible')
+    cy.get('[aria-label="Concluir série 1"]').click()
+    cy.get('[aria-label="Desmarcar série 1"]').should('be.visible')
+    cy.go('back')
+    cy.location('pathname').should('eq', '/app/treino')
+    cy.get('html').should('have.attr', 'data-forge-navigation', 'native')
+    cy.contains('button', 'Exercício 24').should('contain.text', 'Parcial')
+    cy.go('back')
+    cy.location('pathname').should('eq', '/app')
+    cy.get('[aria-label="Voltar ao treino em andamento"]').should('be.visible')
+    cy.contains('button', 'Continuar treino').click()
+    cy.contains('button', 'Exercício 24').click()
+    cy.get('[aria-label="Desmarcar série 1"]').should('be.visible')
   })
 })

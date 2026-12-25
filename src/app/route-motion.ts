@@ -1,4 +1,4 @@
-export const mainTabs = new Set(['/app', '/app/exercicios', '/app/fichas', '/app/evolucao'])
+export const mainTabs = new Set(['/app', '/app/exercicios', '/app/fichas', '/app/evolucao', '/app/ajustes'])
 export const normalizeRoute = (path: string) => path.replace(/\/$/, '') || '/'
 const depth = (path: string) => path.split('/').filter(Boolean).length
 

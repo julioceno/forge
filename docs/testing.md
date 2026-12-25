@@ -7,6 +7,7 @@ Cypress será usado para verificar o comportamento no navegador e, junto de um c
 - Começar testando o catálogo real de componentes via Cypress E2E. Exemplos: Button acionado uma vez, estado disabled, Input e NumberInput com edição/validação, modal/sheet abre e fecha por ações e Esc quando aplicável, foco restaura, TabBar preserva seleção, back e scroll. Usar Cypress Component Testing se necessário e compatível (não adicionar configuração duplicada sem motivo).
 - Depois, cobrir jornadas: biblioteca → criar ficha → iniciar treino → confirmar série → descanso → retomar → finalizar → histórico. Testar extras/reordenação e independência da ficha, falha de persistência, dupla confirmação e atualização.
 - Testes independentes, dados fictícios controlados e setup explícito do estado em cada teste. Usar seletores semânticos (role/label) ou data-cy estáveis, não classes de CSS. Não usar waits arbitrários para esconder instabilidade; esperar condição observável.
+- Emular identificação do iOS no teste de rotas para verificar que POP do navegador não inicia snapshot nem fade global, enquanto Voltar do Forge mantém a animação. Testar cancelamento de formulário e ida/volta entre abas. Confirmar o gesto de borda no iPhone instalado, pois Cypress/Chromium não executa a animação nativa do WebKit.
 - Roteamento deve provar que documento não é recarregado em navegação interna. Medir posição do scroll, preservar estado/Form e rota de detalhe ao retornar. Testar comportamento mobile em múltiplos viewports; não confundir largura emulada com hardware real.
 
 ## Regressão visual
@@ -38,3 +39,8 @@ A suíte E2E cobre as três etapas, biblioteca opcional, migração de instalaç
 CYPRESS_CACHE_FOLDER=.cypress-cache yarn cypress run --browser chrome --spec cypress/production/onboarding.cy.ts --config 'baseUrl=http://127.0.0.1:4173,specPattern=cypress/production/**/*.cy.ts'
 ```
 O teste exige um navegador Chromium. A instalação e a fluidez no iPhone e Android físicos ainda precisam de validação manual.
+
+### Reordenação, edição, treino livre e backup
+Testar arraste, cancelamento e persistência da ordem; edição com identidade preservada, conflitos e snapshots independentes; sessão livre com retomada e histórico sem ficha; exportação e leitura de JSON, prévia, cancelamento, arquivo inválido, rollback da transação de restauração e bloqueio durante treino ativo. A folha de compartilhamento/Arquivos e o gesto do iPhone exigem teste em hardware real.
+
+O spec `cypress/production/backup.cy.ts` adicional verifica restauração, recarga e exportação sem rede no build de produção. Use o mesmo comando acima, trocando `--spec` para esse arquivo.

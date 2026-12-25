@@ -3,9 +3,10 @@ import { useLocation, useNavigationType, useViewTransitionState } from 'react-ro
 import { useReducedMotion } from 'motion/react'
 
 import { normalizeRoute, routeDirection } from './route-motion'
+import { isNativeHistoryNavigation } from './native-history-motion'
 
 export function useRouteMotion(main: RefObject<HTMLElement | null>, enabled: boolean) {
-  const { pathname, state } = useLocation()
+  const { pathname, state, key } = useLocation()
   const transitioning = useViewTransitionState(pathname)
   const navigation = useNavigationType()
   const reduced = useReducedMotion()
@@ -20,6 +21,11 @@ export function useRouteMotion(main: RefObject<HTMLElement | null>, enabled: boo
     const newIndex: number | undefined = window.history.state?.idx
     historyIndex.current = newIndex
     if (!enabled || before === next) return
+
+    if (isNativeHistoryNavigation(key)) {
+      document.documentElement.dataset.forgeNavigation = 'native'
+      return
+    }
 
     // Explicit returns to an ancestor are back transitions even when they use PUSH.
     const backwards = navigation === 'POP' && (oldIndex === undefined || newIndex === undefined || newIndex <= oldIndex)
@@ -37,5 +43,5 @@ export function useRouteMotion(main: RefObject<HTMLElement | null>, enabled: boo
       )
       return () => animation?.cancel()
     }
-  }, [pathname, navigation, enabled, main, reduced, state, transitioning])
+  }, [pathname, key, navigation, enabled, main, reduced, state, transitioning])
 }

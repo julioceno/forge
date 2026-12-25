@@ -3,22 +3,26 @@ import { useRef, useState, type SubmitEvent } from 'react'
 import { useBeforeUnload, useBlocker, useLocation } from 'react-router'
 import { DuplicateExerciseError } from '../../../storage/exercise-library'
 import { useExerciseLibrary } from '../hooks/use-exercise-library'
-import { exerciseSchema, type ExerciseInput } from '../exercise-schema'
+import { exerciseSchema, type ExerciseInput, type RegisteredExercise } from '../exercise-schema'
 
 type FormValues = { name: string; muscle: ExerciseInput['muscle'] | ''; equipment: ExerciseInput['equipment'] | '' }
 const initial: FormValues = { name: '', muscle: '', equipment: '' }
 
-export function useExerciseForm() {
-  const { create } = useExerciseLibrary()
+export function useExerciseForm(exercise?: RegisteredExercise) {
+  const { create, edit } = useExerciseLibrary()
   const navigate = useAppNavigate()
   const location = useLocation()
-  const [values, setValues] = useState<FormValues>(initial)
+  const [original] = useState<FormValues>(() => exercise ? {
+    name: exercise.name, muscle: exercise.muscle, equipment: exercise.equipment,
+  } : initial)
+  const [values, setValues] = useState<FormValues>(original)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const busy = useRef(false)
   const committed = useRef(false)
-  const dirty = values.name !== '' || values.muscle !== '' || values.equipment !== ''
+  const dirty = values.name !== original.name || values.muscle !== original.muscle || values.equipment !== original.equipment
   const parsed = exerciseSchema.safeParse(values)
+  const valid = parsed.success && (!exercise || dirty)
   const blocker = useBlocker(({ currentLocation, nextLocation }) => (
     dirty && !committed.current && currentLocation.pathname !== nextLocation.pathname
   ))
@@ -31,6 +35,11 @@ export function useExerciseForm() {
   })
 
   function closeForm() {
+    if (exercise) {
+      if (location.state?.fromExerciseDetails) void navigate(-1)
+      else void navigate(`/app/exercicios/${exercise.id}`, { replace: true })
+      return
+    }
     if (location.state?.fromExerciseList) void navigate(-1)
     else void navigate('/app/exercicios', { replace: true })
   }
@@ -42,12 +51,13 @@ export function useExerciseForm() {
 
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!parsed.success || busy.current) return
+    if (!parsed.success || !valid || busy.current) return
     busy.current = true
     setSaving(true)
     setError('')
     try {
-      await create(parsed.data)
+      if (exercise) await edit(exercise.id, parsed.data)
+      else await create(parsed.data)
       committed.current = true
       closeForm()
     } catch (cause) {
@@ -60,7 +70,6 @@ export function useExerciseForm() {
     }
   }
 
-  const valid = parsed.success
   const discardOpen = blocker.state === 'blocked'
 
   function keepEditing() {

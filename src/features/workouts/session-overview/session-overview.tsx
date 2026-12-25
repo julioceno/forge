@@ -1,5 +1,6 @@
-import { Circle, CircleCheck, Play, SkipForward } from 'lucide-react'
+import { Circle, CircleCheck, Play, Plus, SkipForward } from 'lucide-react'
 import { Button } from '../../../components/forge/actions/button'
+import { InterfaceState } from '../../../components/forge/interface/interface-state'
 import { ReorderableList } from '../../../components/forge/exercise/reorderable-list'
 import { ListRow } from '../../../components/forge/surfaces/list-row'
 import { completed } from '../workout-model'
@@ -12,6 +13,8 @@ export function SessionOverview({ state }: { state: Screen }) {
   const { session, count, completedSets, totalSets, exercises, progress, reorder, setReorder, open, move, manual, reviewEditing, setReviewEditing, setManual, add } = state
   if (!session) return null
   const reviewing = session.phase === 'review'
+  const free = !session.routineId
+  const canAdd = manual || reviewing || (free && !reorder)
   const suggested = exercises.find((item) => item.id === session.selected && !item.skipped && !completed(item))
     ?? exercises.find((exercise) => !exercise.skipped && !completed(exercise))
   return (
@@ -35,6 +38,8 @@ export function SessionOverview({ state }: { state: Screen }) {
             renderRow={(item, _index, handle) => <div className="flex items-center gap-2">{handle}{item.name}</div>} />
           <Button variant="secondary" onClick={() => setReorder(false)}>Concluir reordenação</Button>
         </>
+      ) : free && !exercises.length ? (
+        <InterfaceState variant="empty" title="Monte seu treino" description="Adicione os exercícios na ordem que quiser para registrar suas séries." />
       ) : (
         <ul className="grid gap-2">
           {exercises.map((item) => {
@@ -58,7 +63,12 @@ export function SessionOverview({ state }: { state: Screen }) {
           {session.selected ? 'Continuar treino' : 'Iniciar primeiro exercício'}
         </Button>
       )}
-      {(manual || reviewing) && <WorkoutExercisePicker trigger={<Button variant="secondary">Adicionar exercício</Button>} onPick={add} />}
+      {canAdd && (
+        <WorkoutExercisePicker
+          trigger={<Button variant={free && !exercises.length ? 'primary' : 'secondary'} icon={<Plus aria-hidden="true" />}>Adicionar exercício</Button>}
+          onPick={add}
+        />
+      )}
       {reviewEditing && (
         <Button onClick={() => { setReviewEditing(false); setManual(false) }}>Voltar ao resumo</Button>
       )}

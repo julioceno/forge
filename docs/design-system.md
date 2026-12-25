@@ -46,3 +46,6 @@ Antes da montagem de qualquer tela: inventário completo, componentes reutilizá
 
 ### Boas-vindas
 `StepIndicator` indica a etapa atual em segmentos e permite leitura por tecnologias assistivas. `RadioChoice` oferece a variante `card` com ícone, descrição e selo opcional; o seletor mantém comportamento Radix. As prévias e o layout de boas-vindas compõem os controles existentes e não simulam dados reais. A tela possui cabeçalho e rodapé fixos, área de conteúdo rolável e transições direcionais com movimento reduzido respeitado.
+
+### Reordenação e backup
+O mesmo componente de lista reordenável é empregado nas fichas e na sessão ativa: arrasto acompanha o toque, desloca vizinhos e encaixa suavemente, com alternativa acessível e movimento reduzido. A jornada de backup compõe os componentes existentes Card, IconTile, ListRow, Button, BottomSheet e FeedbackBanner. A substituição tem confirmação destrutiva separada.

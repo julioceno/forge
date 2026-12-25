@@ -22,27 +22,40 @@ export async function readExercises(): Promise<RegisteredExercise[]> {
 
 export class DuplicateExerciseError extends Error {}
 
-export async function saveExercise(input: ExerciseInput): Promise<RegisteredExercise> {
+export async function saveExercise(input: ExerciseInput, existingId?: string): Promise<RegisteredExercise> {
   const exercise = exerciseSchema.parse(input)
-  const record: StoredExercise = {
-    ...exercise,
-    id: crypto.randomUUID(),
-    normalizedName: normalizeExerciseName(exercise.name),
-    createdAt: Date.now(),
-  }
+  const normalizedName = normalizeExerciseName(exercise.name)
   const db = await ForgeDatabase.open()
-
   try {
-    await new Promise<void>((resolve, reject) => {
+    return await new Promise<RegisteredExercise>((resolve, reject) => {
       const transaction = db.transaction(storeName, 'readwrite')
-      const request = transaction.objectStore(storeName).add(record)
-      transaction.oncomplete = () => resolve()
+      const store = transaction.objectStore(storeName)
+      let saved: StoredExercise
+      let reason: Error | undefined
+
+      if (existingId !== undefined) {
+        const request = store.get(existingId)
+        request.onsuccess = () => {
+          const existing = request.result as StoredExercise | undefined
+          if (!existing) {
+            reason = new Error('Exercício indisponível.')
+            transaction.abort()
+            return
+          }
+          saved = { ...existing, ...exercise, normalizedName }
+          store.put(saved)
+        }
+      } else {
+        saved = { ...exercise, normalizedName, id: crypto.randomUUID(), createdAt: Date.now() }
+        store.add(saved)
+      }
+
+      transaction.oncomplete = () => resolve(saved)
       transaction.onabort = () => {
-        const error = request.error ?? transaction.error
+        const error = reason ?? transaction.error
         reject(error?.name === 'ConstraintError' ? new DuplicateExerciseError() : error)
       }
     })
-    return record
   } finally {
     db.close()
   }

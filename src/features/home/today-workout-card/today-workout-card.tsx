@@ -24,7 +24,7 @@ export function TodayWorkoutCard({ workout, action }: { workout?: TodayWorkout; 
           {workout.durationMinutes !== undefined && <span className="flex items-center gap-1.5"><Clock className="size-4 text-text-secondary" aria-hidden="true" />~ {workout.durationMinutes} min</span>}
           <span className="flex items-center gap-1.5"><Dumbbell className="size-4 text-text-secondary" aria-hidden="true" />{workout.exerciseCount} {workout.exerciseCount === 1 ? 'exercício' : 'exercícios'}</span>
         </div>
-      ) : <p className="mt-2 max-w-56 text-sm text-text-secondary">Uma ficha cadastrada aparecerá aqui para você iniciar o treino.</p>}
+      ) : <p className="mt-2 max-w-56 text-sm text-text-secondary">Cadastre uma ficha ou comece um treino livre.</p>}
       <div className="mt-6">
         {action ?? (workout ? (
           <BottomSheet title={workout.name}

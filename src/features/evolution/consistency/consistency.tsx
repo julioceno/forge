@@ -10,9 +10,8 @@ import { useConsistency } from './use-consistency'
 
 export function Consistency() {
   const state = useConsistency()
-  const { period, setPeriod, target, saveTarget, periods, stats, selected, workoutsForDay } = state
+  const { period, setPeriod, target, draftGoal, setDraftGoal, saveTarget, savingGoal, goalError, periods, stats, selected, workoutsForDay } = state
   const [day, setDay] = useState('')
-  const [draftGoal, setDraftGoal] = useState(String(target ?? 3))
   return <div className="space-y-4 pb-4">
     <Link viewTransition to="/app/evolucao" className="text-sm text-primary">‹ Voltar</Link>
     <h1 className="text-xl font-bold">Constância</h1>
@@ -28,11 +27,12 @@ export function Consistency() {
           <input type="number" min="1" max="7" value={draftGoal} onChange={(event) => setDraftGoal(event.target.value)}
             className="mt-1 block min-h-12 w-full rounded-control bg-surface-elevated px-3" />
         </label>
-        <Button onClick={() => {
+        {goalError && <p role="alert" className="text-sm text-error">{goalError}</p>}
+        <Button loading={savingGoal} onClick={() => {
           const next = Number(draftGoal)
-          if (Number.isInteger(next) && next >= 1 && next <= 7) { saveTarget(next); finish() }
+          if (Number.isInteger(next) && next >= 1 && next <= 7) void saveTarget(next).then((saved) => { if (saved) finish() })
         }}>Salvar meta</Button>
-        {target && <Button variant="secondary" onClick={() => { saveTarget(); finish() }}>Remover meta</Button>}
+        {target && <Button variant="secondary" disabled={savingGoal} onClick={() => { void saveTarget().then((saved) => { if (saved) finish() }) }}>Remover meta</Button>}
       </div>}
     </BottomSheet>
     <Card className="grid grid-cols-2 gap-2 border-0 text-sm">
