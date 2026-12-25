@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronLeft, Dumbbell, Layers, Pencil, Plus, Save, Trash2 } from 'lucide-react'
+import { ArrowRight, ChevronLeft, Dumbbell, Layers, Pencil, Plus, Save } from 'lucide-react'
 import { Button } from '../../../components/forge/actions/button'
 import { IconButton } from '../../../components/forge/actions/icon-button'
 import { EquipmentIcon } from '../../../components/forge/exercise/equipment-icon'
@@ -9,32 +9,32 @@ import { Textarea } from '../../../components/forge/fields/textarea'
 import { DiscardDialog } from '../../../components/forge/overlays/discard-dialog'
 import { Card } from '../../../components/forge/surfaces/card'
 import { IconTile } from '../../../components/forge/surfaces/icon-tile'
-import { RoutineExerciseFields } from '../routine-exercise-fields/routine-exercise-fields'
+import { RoutineExerciseCard } from '../routine-exercise-card/routine-exercise-card'
 import { RoutinePicker } from '../routine-picker/routine-picker'
 import type { Routine } from '../routine-schema'
 import { useRoutineEditor } from './use-routine-editor'
 
 export function RoutineEditorScreen({ routine }: { routine?: Routine }) {
   const {
-    step, title, descriptionHint, titleRef, screenRef, name, description, items, existing,
+    step, compact, title, descriptionHint, titleRef, screenRef, name, description, items, existing,
     moveNotice, saving, error, canContinue, canSave, hasInvalidExercises, discardOpen,
     keepEditing, discardChanges, back, continueFromName, setName, setDescription, add,
     rename, move, remove, update, addExercises, configure, save,
   } = useRoutineEditor(routine)
 
   return (
-    <div ref={screenRef} className="flex min-h-full flex-1 flex-col gap-5 pb-2">
-      <div>
+    <div ref={screenRef} className={`flex min-h-full flex-1 flex-col gap-5 ${compact ? 'pb-[calc(10rem+env(safe-area-inset-bottom))]' : 'pb-2'}`}>
+      <div className={compact ? 'flex items-center gap-2' : undefined}>
         <IconButton
-          variant="secondary"
+          variant={compact ? 'ghost' : 'secondary'}
           aria-label="Voltar"
           icon={<ChevronLeft aria-hidden="true" />}
           onClick={back}
         />
-        <div className={step === 'name' ? 'mt-4 text-center' : 'mt-3'}>
+        <div className={step === 'name' ? 'mt-4 text-center' : compact ? 'min-w-0' : 'mt-3'}>
           {step === 'name' && <IconTile accent className="mx-auto mb-3 size-16 [&_svg]:size-8"><Layers aria-hidden="true" /></IconTile>}
-          <h1 ref={titleRef} tabIndex={-1} className="text-2xl font-bold tracking-tight outline-none sm:text-3xl">{title}</h1>
-          <p className="mx-auto mt-1 max-w-sm text-sm text-text-secondary">{descriptionHint}</p>
+          <h1 ref={titleRef} tabIndex={-1} className={compact ? 'text-xl font-bold tracking-tight outline-none sm:text-2xl' : 'text-2xl font-bold tracking-tight outline-none sm:text-3xl'}>{title}</h1>
+          {!compact && <p className="mx-auto mt-1 max-w-sm text-sm text-text-secondary">{descriptionHint}</p>}
         </div>
       </div>
       {step === 'name' && (
@@ -75,40 +75,27 @@ export function RoutineEditorScreen({ routine }: { routine?: Routine }) {
           </Card>
           <span role="status" className="sr-only">{moveNotice}</span>
           {items.length === 0 && <p className="text-sm text-text-secondary">Adicione pelo menos um exercício à ficha.</p>}
+          <h2 id="routine-exercises-title" tabIndex={-1} className="text-xl font-bold outline-none">Exercícios</h2>
           <ReorderableList
             items={items}
             onMove={move}
-            className="p-3"
-            renderRow={(item, index, handle) => <>
+            className={compact ? 'p-0' : 'p-3'}
+            renderRow={(item, index, handle) => compact ? (
+              <RoutineExerciseCard exercise={item} value={item.draft} handle={handle} onChange={update} onRemove={remove} />
+            ) : (
               <div className="flex min-w-0 items-center gap-2">
-                {step === 'order' && <span className="rounded-lg bg-border px-2 py-1 text-xs font-bold">{index + 1}</span>}
-                {step === 'configure' && handle}
-                <IconTile accent={step === 'order'}><EquipmentIcon equipment={item.equipment} /></IconTile>
+                <span className="rounded-lg bg-border px-2 py-1 text-xs font-bold">{index + 1}</span>
+                <IconTile accent><EquipmentIcon equipment={item.equipment} /></IconTile>
                 <div className="min-w-0 flex-1">
                   <p className="wrap-break-word text-sm font-bold">{item.name}</p>
                   <p className="text-xs text-text-secondary">{item.muscle} · {item.equipment}</p>
                 </div>
-                {step === 'order' ? handle : (
-                  <IconButton
-                    variant="ghost"
-                    className="text-text-secondary"
-                    icon={<Trash2 aria-hidden="true" />}
-                    aria-label={`Remover ${item.name} da ficha`}
-                    onClick={() => remove(item.id)}
-                  />
-                )}
+                {handle}
               </div>
-              {step === 'configure' && <RoutineExerciseFields draft={item.draft} onChange={(patch) => update(item.id, patch)} />}
-            </>}
+            )}
           />
-          <Button
-            variant="secondary"
-            className="w-full border-dashed text-primary"
-            icon={<Plus aria-hidden="true" />}
-            onClick={addExercises}
-          >
-            Adicionar exercício
-          </Button>
+          {!compact && <Button variant="secondary" className="w-full border-dashed text-primary"
+            icon={<Plus aria-hidden="true" />} onClick={addExercises}>Adicionar exercício</Button>}
           {step === 'order' && (
             <Button
               variant="secondary"
@@ -120,19 +107,24 @@ export function RoutineEditorScreen({ routine }: { routine?: Routine }) {
               Configurar exercícios
             </Button>
           )}
-          <div className="sticky bottom-0 z-10 mt-auto space-y-2 bg-background py-2">
-            {step === 'order' && hasInvalidExercises && <p className="text-sm text-error">Revise os valores em Configurar exercícios.</p>}
-            {error && <FeedbackBanner variant="error" title="Ficha não salva" description={error} />}
-            <Button
-              className="w-full"
-              icon={<Save aria-hidden="true" />}
-              disabled={!canSave}
-              loading={saving}
-              loadingLabel="Salvando ficha…"
-              onClick={() => void save()}
-            >
-              {routine ? 'Salvar alterações' : 'Salvar ficha'}
-            </Button>
+          <div data-forge-fixed-footer={compact || undefined}
+            className={compact ? 'fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]' : 'sticky bottom-0 z-10 mt-auto bg-background py-2'}>
+            <div className="mx-auto grid w-full max-w-xl gap-3">
+              {compact && <Button variant="secondary" className="w-full border-dashed text-primary"
+                icon={<Plus aria-hidden="true" />} onClick={addExercises}>Adicionar exercício</Button>}
+              {step === 'order' && hasInvalidExercises && <p className="text-sm text-error">Revise os valores em Configurar exercícios.</p>}
+              {error && <FeedbackBanner variant="error" title="Ficha não salva" description={error} />}
+              <Button
+                className="w-full"
+                icon={<Save aria-hidden="true" />}
+                disabled={!canSave}
+                loading={saving}
+                loadingLabel="Salvando ficha…"
+                onClick={() => void save()}
+              >
+                {routine ? 'Salvar alterações' : 'Salvar ficha'}
+              </Button>
+            </div>
           </div>
         </>
       )}

@@ -50,7 +50,8 @@ export function useRoutineEditor(routine?: Routine) {
   }).success
   const heading = headings[step]
   const descriptionHint = routine && step === 'name' ? 'Atualize o nome e a descrição da ficha.' : heading.description
-  const title = routine && step === 'configure' ? 'Editar ficha'
+  const compact = step === 'configure'
+  const title = routine && compact ? 'Editar treino'
     : routine && step === 'name' ? 'Editar dados da ficha' : heading.title
 
   useLayoutEffect(() => {
@@ -61,12 +62,15 @@ export function useRoutineEditor(routine?: Routine) {
     if (before === step || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const steps: Step[] = ['name', 'pick', 'order', 'configure']
     const direction = steps.indexOf(before) > steps.indexOf(step) ? -1 : 1
-    const animation = screenRef.current?.animate(
-      [{ opacity: 0.7, translate: `${direction * 18}px 0` }, { opacity: 1, translate: '0 0' }],
+    // Translating this container would make the fixed footer follow its bounds.
+    const keyframes = compact
+      ? [{ opacity: 0.7 }, { opacity: 1 }]
+      : [{ opacity: 0.7, translate: `${direction * 18}px 0` }, { opacity: 1, translate: '0 0' }]
+    const animation = screenRef.current?.animate(keyframes,
       { duration: 190, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
     )
     return () => animation?.cancel()
-  }, [step])
+  }, [step, compact])
 
   useBeforeUnload((event) => {
     if (dirty && !committed.current) {
@@ -167,7 +171,7 @@ export function useRoutineEditor(routine?: Routine) {
   }
 
   return {
-    step, title, descriptionHint, titleRef, screenRef, name, description, items, existing,
+    step, compact, title, descriptionHint, titleRef, screenRef, name, description, items, existing,
     moveNotice, saving, error, canContinue, canSave, hasInvalidExercises, discardOpen,
     keepEditing, discardChanges, back, continueFromName, setName, setDescription, add,
     rename, move, remove, update, addExercises, configure, save,

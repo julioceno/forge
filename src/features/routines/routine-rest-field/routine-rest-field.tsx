@@ -6,7 +6,7 @@ import { BottomSheet } from '../../../components/forge/overlays/bottom-sheet'
 
 const restOptions = ['', '30', '60', '90', '120'] as const
 
-export function RoutineRestField({ value, error, onChange }: { value: string; error?: string; onChange: (value: string) => void }) {
+export function RoutineRestField({ value, error, onChange, className = '' }: { value: string; error?: string; className?: string; onChange: (value: string) => void }) {
   return (
     <div className="relative">
       <Input
@@ -16,7 +16,7 @@ export function RoutineRestField({ value, error, onChange }: { value: string; er
         value={value}
         placeholder="Opcional"
         error={error}
-        className="pr-11"
+        className={`pr-11 ${className}`}
         onChange={(event) => onChange(event.target.value)}
       />
       <BottomSheet
