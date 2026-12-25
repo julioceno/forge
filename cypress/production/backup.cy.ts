@@ -30,7 +30,7 @@ describe('Backup offline no PWA de produção', () => {
       params: { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 },
     }))
     cy.window().should((win) => expect(win.navigator.onLine).to.equal(false))
-    cy.get('button[aria-label="Abrir ajustes"]').click()
+    cy.get('[aria-label="Navegação principal"]').contains('a', 'Ajustes').click()
     cy.contains('Backup dos dados').click()
     cy.contains('button', 'Importar backup').should('be.enabled')
     const backup = {

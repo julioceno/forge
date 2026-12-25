@@ -42,14 +42,9 @@ export function useAppShell(preview: boolean, navigation: readonly { value: stri
     return () => window.clearTimeout(timer)
   }, [notice])
 
-  function showSettings() {
-    if (preview) setNotice('Prévia dos ajustes no catálogo.')
-    else void navigate('/app/ajustes')
-  }
-
   function changePage(destination: string) {
     if (preview && destination === 'ajustes') {
-      showSettings()
+      setNotice('Prévia dos ajustes no catálogo.')
       return
     }
     setNotice('')
@@ -69,5 +64,5 @@ export function useAppShell(preview: boolean, navigation: readonly { value: stri
     if (!detail) positions.current.set(location.pathname, event.currentTarget.scrollTop)
   }
 
-  return { notice, main, atHome, active, detail, inWorkout, showSettings, changePage, rememberScroll }
+  return { notice, main, atHome, active, detail, inWorkout, changePage, rememberScroll }
 }

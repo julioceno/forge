@@ -84,7 +84,7 @@ describe('Backup local do Forge', () => {
   })
 
   it('abre pelos Ajustes e exporta JSON local com a meta da versão antiga', () => {
-    cy.get('button[aria-label="Abrir ajustes"]').click()
+    cy.get('[aria-label="Navegação principal"]').contains('a', 'Ajustes').click()
     cy.location('pathname').should('eq', '/app/ajustes')
     cy.contains('Backup dos dados').click()
     cy.location('pathname').should('eq', backupPath)
