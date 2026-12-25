@@ -6,7 +6,10 @@ export const muscles = [
 ] as const
 
 export const equipmentOptions = [
-  'Barra', 'Halteres', 'Máquina', 'Polia', 'Banco', 'Kettlebell', 'Elástico', 'Peso corporal', 'Outros',
+  'Barra', 'Halteres', 'Máquina', 'Polia', 'Banco', 'Kettlebell', 'Elástico', 'Peso corporal',
+  'Smith', 'Barra fixa', 'Anilhas', 'Roda abdominal', 'Step / caixa', 'Leg press',
+  'Cadeira extensora / flexora', 'Banco Scott', 'Hack squat', 'Cadeira abdutora / adutora',
+  'Voador', 'Mesa flexora', 'Máquina de panturrilha', 'Outros',
 ] as const
 
 export const exerciseSchema = z.object({

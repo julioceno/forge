@@ -52,13 +52,50 @@ describe('US-001 — Biblioteca e cadastro de exercícios', () => {
     })
     cy.contains('button', /^Bíceps$/)
       .should(($button) => expectMuscleIcon($button, 'Bíceps'))
-    field().type('Rosca direta')
     select('Selecionar equipamento', 'Barra')
+    field().type('Rosca direta').should('have.value', 'Rosca direta')
     save().click()
     cy.contains('button', 'Rosca direta').click()
     cy.get('[aria-label="Editar exercício"]').click()
     cy.contains('button', /^Bíceps$/)
       .should(($button) => expectMuscleIcon($button, 'Bíceps'))
+  })
+
+
+  it('mostra os 22 equipamentos, permite rolar e preserva a seleção ao editar', () => {
+    cy.viewport(320, 740)
+    openForm()
+    cy.contains('button', 'Selecionar equipamento').click()
+    const options = ['Barra', 'Halteres', 'Máquina', 'Polia', 'Banco', 'Kettlebell', 'Elástico', 'Peso corporal',
+      'Smith', 'Barra fixa', 'Anilhas', 'Roda abdominal', 'Step / caixa', 'Leg press',
+      'Cadeira extensora / flexora', 'Banco Scott', 'Hack squat', 'Cadeira abdutora / adutora',
+      'Voador', 'Mesa flexora', 'Máquina de panturrilha', 'Outros']
+    const files = ['barra', null, 'maquina', 'polia', 'banco', 'kettlebell', 'elastico', 'peso-corporal',
+      'smith', 'barra-fixa', 'anilhas', 'roda-abdominal', 'step-caixa', 'leg-press',
+      'cadeira-extensora-flexora', 'banco-scott', 'hack-squat', 'cadeira-abdutora-adutora',
+      'voador', 'mesa-flexora', 'maquina-panturrilha', null]
+    cy.get('[role=group][aria-label="Equipamento"]').within(() => {
+      cy.get('button').should('have.length', 22).each(($button, index) => {
+        expect($button.text().trim()).to.eq(options[index])
+        const icon = $button.find('svg').first()
+        if (files[index]) expect(icon.find('use').attr('href')).to.contain('/icons/equipment/' + files[index] + '.svg')
+        else expect(icon).to.have.class(index === 1 ? 'lucide-dumbbell' : 'lucide-circle-dot')
+      })
+      cy.contains('button', /^Outros$/).scrollIntoView().should('be.visible')
+      cy.contains('button', /^Smith$/).click()
+    })
+    select('Selecionar grupo muscular', 'Quadríceps')
+    field().type('Agachamento Smith').should('have.value', 'Agachamento Smith')
+    save().click()
+    cy.reload()
+    cy.contains('button', 'Agachamento Smith').should('contain.text', 'Smith').click()
+    cy.get('[aria-label="Editar exercício"]').click()
+    cy.contains('button', /^Smith$/).find('use').should('have.attr', 'href').and('include', '/smith.svg')
+    select('Smith', 'Leg press')
+    cy.contains('button', 'Salvar alterações').click()
+    cy.contains('dd', 'Leg press').should('be.visible')
+    cy.reload()
+    cy.contains('dd', 'Leg press').should('be.visible')
   })
 
   it('lista o estado vazio e cadastra localmente sem aceitar campos em branco ou envio repetido', () => {

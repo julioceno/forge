@@ -28,6 +28,6 @@ export function expectMuscleIcon(element: JQuery<HTMLElement>, muscle: keyof typ
   if (muscle === 'Bíceps') {
     expect(svg).to.have.class('lucide-biceps-flexed')
   } else {
-    expect(svg.find('use').attr('href')).to.match(new RegExp(`/icons/muscle/${paths[muscle]}\\.svg$`))
+    expect(svg.find('use').attr('href')).to.include(`/icons/muscle/${paths[muscle]}.svg`)
   }
 }

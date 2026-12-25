@@ -135,7 +135,7 @@ describe('Treino livre', () => {
     cy.get('[role="group"][aria-label="Grupo muscular"]').contains('button', /^Peitoral$/).click()
     button('Peitoral').should(($button) => expectMuscleIcon($button, 'Peitoral'))
     button('Selecionar equipamento').click()
-    cy.get('[role="group"][aria-label="Equipamento"]').contains('button', /^Peso corporal$/).click()
+    cy.get('[role="group"][aria-label="Equipamento"]').contains('button', /^Roda abdominal$/).click()
     button('Cadastrar e adicionar').should('be.enabled').click()
     cy.contains('h1', 'Flexão').should('be.visible')
     button('Finalizar treino').click()
@@ -146,6 +146,7 @@ describe('Treino livre', () => {
     inspectDatabase(({ routines, exercises, history, session }) => {
       expect(routines).to.have.length(0)
       expect(exercises).to.have.length(1)
+      expect(exercises[0]).to.include({ equipment: 'Roda abdominal' })
       expect(history).to.have.length(0)
       expect(session).to.equal(undefined)
     })
