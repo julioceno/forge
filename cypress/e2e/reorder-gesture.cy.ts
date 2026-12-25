@@ -33,11 +33,68 @@ function dragBetween(source: string, destination: string, afterPreview?: () => v
   order().find('[data-reorder-dragging]').should('not.exist')
 }
 
-function seedRoutine() {
+// Sample real layout at each frame, rather than trusting the animation value
+// alone. The released row must stay near its last preview and within the list.
+function dropWithoutJump(source: string, destination: string, cancel = false) {
+  handle(source).scrollIntoView().then(($handle) => {
+    const control = $handle[0]
+    const row = control.closest('li')!
+    const list = row.closest('ol')!
+    const target = list.querySelector(`[aria-label="Reordenar ${destination}"]`)!.closest('li')!
+    const win = row.ownerDocument.defaultView!
+    const from = control.getBoundingClientRect()
+    const sourceRect = row.getBoundingClientRect()
+    const targetRect = target.getBoundingClientRect()
+    const x = from.left + from.width / 2
+    const y = from.top + from.height / 2
+    // Stop slightly short of the final slot, so the release has a spring to run.
+    const endY = y + (targetRect.top + targetRect.height / 2 - sourceRect.top - sourceRect.height / 2) * 0.9
+    const pointer = { pointerId: 1, pointerType: 'touch', isPrimary: true, button: 0, clientX: x, bubbles: true }
+    const event = { ...pointer, eventConstructor: 'PointerEvent', force: true }
+    const capture = cy.stub(control, 'setPointerCapture')
+    cy.wrap(control).trigger('pointerdown', { ...event, clientY: y })
+    cy.wrap(control).trigger('pointermove', { ...event, clientY: endY })
+    // Pointermove is a continuous React event. Wait for its committed preview,
+    // rather than assuming the first requestAnimationFrame already contains it.
+    cy.wrap(row).should('have.attr', 'data-reorder-dragging', 'true')
+    return cy.wrap(row).then(() => new Cypress.Promise<void>((resolve, reject) => {
+      let previous = row.getBoundingClientRect().top - list.getBoundingClientRect().top
+      let remaining = 20
+      const Pointer = (win as Window & typeof globalThis).PointerEvent
+      control.dispatchEvent(new Pointer(cancel ? 'pointercancel' : 'pointerup', { ...pointer, clientY: endY }))
+      function sample() {
+        try {
+          const rect = row.getBoundingClientRect()
+          const bounds = list.getBoundingClientRect()
+          const top = rect.top - bounds.top
+          expect(top, 'within list top').to.be.at.least(-2)
+          expect(rect.bottom, 'within list bottom').to.be.at.most(bounds.bottom + 2)
+          expect(Math.abs(top - previous), 'no one-frame jump').to.be.lessThan(rect.height * 0.75)
+          if (remaining === 20) {
+            expect(row.dataset.reorderDragging, 'retains elevation after release').to.equal('true')
+          }
+          if (row.dataset.reorderDragging) {
+            expect(win.getComputedStyle(row).zIndex).to.equal('1')
+          }
+          previous = top
+          if (--remaining) win.requestAnimationFrame(sample)
+          else { capture.restore(); resolve() }
+        } catch (error) { reject(error) }
+      }
+      win.requestAnimationFrame(sample)
+    }))
+  })
+  order().find('[data-reorder-dragging]').should('not.exist')
+}
+
+function seedRoutine(withThird = false) {
   const exercises = [
     { id: 'one', name: 'Supino reto', muscle: 'Peitoral', equipment: 'Barra', normalizedName: 'supino reto', createdAt: 1 },
     { id: 'two', name: 'Remada curvada', muscle: 'Costas', equipment: 'Barra', normalizedName: 'remada curvada', createdAt: 2 },
   ]
+  if (withThird) exercises.push({
+    id: 'three', name: 'Agachamento livre', muscle: 'Quadríceps', equipment: 'Barra', normalizedName: 'agachamento livre', createdAt: 3,
+  })
   cy.visit('/')
   cy.window().then((window) => new Cypress.Promise<void>((resolve, reject) => {
     const remove = window.indexedDB.deleteDatabase('forge')
@@ -86,6 +143,35 @@ describe('Reordenação por gesto', () => {
     cy.reload()
     cy.contains('button', 'Treino A').click()
     cy.get('ol[aria-label="Exercícios da ficha"] li').first().should('contain.text', 'Remada curvada')
+  })
+
+  it('mantém continuidade visual em solturas consecutivas e cancelamento com três exercícios', () => {
+    seedRoutine(true)
+    cy.visit('/app/fichas/exemplo')
+    cy.get('[aria-label="Editar ficha"]', { timeout: 15000 }).click()
+    order().find('li').should('have.length', 3)
+    const expectOrder = (names: string[]) => {
+      order().find('li').should(($rows) => {
+        names.forEach((name, index) => expect($rows[index].textContent).to.include(name))
+      })
+    }
+    dropWithoutJump('Supino reto', 'Agachamento livre')
+    expectOrder(['Remada curvada', 'Agachamento livre', 'Supino reto'])
+    dropWithoutJump('Supino reto', 'Remada curvada')
+    expectOrder(['Supino reto', 'Remada curvada', 'Agachamento livre'])
+    dropWithoutJump('Agachamento livre', 'Supino reto')
+    expectOrder(['Agachamento livre', 'Supino reto', 'Remada curvada'])
+    dropWithoutJump('Agachamento livre', 'Remada curvada', true)
+    expectOrder(['Agachamento livre', 'Supino reto', 'Remada curvada'])
+    cy.contains('button', 'Salvar alterações').click()
+    cy.contains('Ficha atualizada com sucesso').should('be.visible')
+    cy.reload()
+    cy.contains('button', 'Treino A').click()
+    cy.get('ol[aria-label="Exercícios da ficha"] li').should(($rows) => {
+      ['Agachamento livre', 'Supino reto', 'Remada curvada'].forEach((name, index) => {
+        expect($rows[index].textContent).to.include(name)
+      })
+    })
   })
 
   it('persiste a reordenação durante o treino sem alterar a ficha de origem', () => {

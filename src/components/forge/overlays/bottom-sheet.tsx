@@ -1,32 +1,37 @@
 import { X } from 'lucide-react'
 import { Dialog } from 'radix-ui'
 import { motion } from 'motion/react'
-import type { ReactElement, ReactNode } from 'react'
-import { useBottomSheet } from './use-bottom-sheet'
+import type { ReactElement, ReactNode, Ref } from 'react'
+import { useBottomSheet, type BottomSheetControls } from './use-bottom-sheet'
+import { useSheetKeyboard } from './use-sheet-keyboard'
 import { IconButton } from '../actions/icon-button'
 
 type SheetContent = ReactNode | ((finish: () => void, finishThen: (action: () => void) => void) => ReactNode)
 
 type BottomSheetProps = {
-  trigger: ReactElement
+  trigger?: ReactElement
+  ref?: Ref<BottomSheetControls>
   title: string
   description?: string
   children: SheetContent
   footer?: SheetContent
   confirmDismiss?: () => boolean
+  onCloseAutoFocus?: (event: Event) => void
+  fitKeyboard?: boolean
 }
 
-export function BottomSheet({ trigger, title, description, children, footer, confirmDismiss }: BottomSheetProps) {
-  const { id, open, offset, changeOpen, startDrag, moveDrag, endDrag, resetDrag, closeAutoFocus, finish, finishThen } = useBottomSheet(confirmDismiss)
+export function BottomSheet({ trigger, ref, title, description, children, footer, confirmDismiss, onCloseAutoFocus, fitKeyboard = false }: BottomSheetProps) {
+  const { id, open, offset, changeOpen, startDrag, moveDrag, endDrag, resetDrag, closeAutoFocus, finish, finishThen } = useBottomSheet(confirmDismiss, ref)
+  const viewport = useSheetKeyboard(fitKeyboard)
   return (
     <Dialog.Root open={open} onOpenChange={changeOpen}>
-      <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>
+      {trigger && <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>}
       <Dialog.Portal>
         <Dialog.Overlay data-cy="sheet-backdrop" className="forge-sheet-overlay fixed inset-0 z-30 bg-black/75" />
-        <Dialog.Content asChild onCloseAutoFocus={closeAutoFocus} aria-describedby={description ? `${id}-description` : undefined}>
+        <Dialog.Content asChild onCloseAutoFocus={(event) => { closeAutoFocus(); onCloseAutoFocus?.(event) }} aria-describedby={description ? `${id}-description` : undefined}>
           <motion.div
             className="forge-sheet fixed inset-x-0 bottom-0 z-40 mx-auto flex max-h-[calc(100dvh-max(1rem,env(safe-area-inset-top)))] max-w-xl flex-col overflow-hidden rounded-t-[1.75rem] border border-border bg-surface pb-[env(safe-area-inset-bottom)] outline-none"
-            style={{ y: offset }}>
+            style={{ ...viewport, y: offset }}>
             <div data-cy="sheet-handle" aria-hidden="true" className="grid h-7 shrink-0 cursor-grab touch-none place-items-center select-none"
               onPointerDown={startDrag}
               onPointerMove={moveDrag}

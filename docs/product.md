@@ -5,13 +5,13 @@ O Forge deve permitir construir fichas de musculação, executar os treinos diar
 
 ## Jornadas previstas
 ### 1. Biblioteca de exercícios
-Cadastrar, editar, consultar e pesquisar exercícios. Campos incluem nome, grupo muscular e equipamento quando aplicável. Ícones genéricos reutilizáveis: equipamento define a opção padrão, é possível sobrescrever e voltar ao padrão; escolha manual não obrigatória. Preservar biblioteca e identidade visual existentes quando portá-las. Tratar equipamento ausente e ícone inválido com fallback. Exclusão não destrói registros históricos.
+Cadastrar, editar, consultar e pesquisar exercícios. Campos incluem nome, grupo muscular e equipamento quando aplicável. Ícones genéricos reutilizáveis: equipamento define a opção padrão, é possível sobrescrever e voltar ao padrão; escolha manual não obrigatória. Preservar biblioteca e identidade visual existentes quando portá-las. Tratar equipamento ausente e ícone inválido com fallback. As ações de edição e exclusão ficam no menu do detalhe do exercício; excluir exige confirmação separada, é bloqueado enquanto o exercício estiver vinculado a uma ficha e não destrói registros históricos.
 
 ### 2. Fichas de treino
-Criar fichas utilizando exercícios cadastrados, organizar sua ordem e configurar séries, carga ou repetições planejadas conforme aplicável. Editar ficha sem alterar treinos anteriores. Não incluir duplicar, arquivadas ou tempo estimado no layout inicial, conforme decisão visual anterior. A regra de seleção do treino de hoje deve ser confirmada antes de inventar agenda.
+Criar fichas utilizando exercícios cadastrados, organizar sua ordem e configurar séries, carga ou repetições planejadas conforme aplicável. Editar ficha sem alterar treinos anteriores. Não incluir duplicar, arquivadas ou tempo estimado no layout inicial, conforme decisão visual anterior. A seleção da ficha é feita a cada início de treino, sem agenda nem seleção persistida.
 
 ### 3. Home
-Card de treino de hoje com ação para iniciar ou retomar o treino e ação secundária para registrar treino manualmente. O atalho Treino livre fica no cabeçalho da seção Treinos e é ocultado enquanto existe uma sessão ativa. Meus treinos abre a aba Exercícios; Evolução abre a aba Evolução. Ajustes é acessado pela barra inferior, sem engrenagem redundante no cabeçalho. Usar layout e componentes aprovados (sem avatar decorativo ou usuário falso). Não criar detalhes comerciais desnecessários.
+Card de treino de hoje com ação Treinar agora que abre a seleção rolável de fichas reais; tocar uma ficha fecha a seleção e inicia a sessão correspondente. Não há ficha escolhida previamente. Se não houver fichas, a seleção oferece a criação de uma. Sessão ativa tem prioridade e exibe Continuar ou Retomar treino. A ação secundária registra treino manualmente. O atalho Treino livre fica no cabeçalho da seção Treinos e é ocultado enquanto existe uma sessão ativa. Meus treinos abre a aba Exercícios; Evolução abre a aba Evolução. Ajustes é acessado pela barra inferior, sem engrenagem redundante no cabeçalho. Usar layout e componentes aprovados (sem avatar decorativo ou usuário falso). Não criar detalhes comerciais desnecessários.
 
 ### 4. Execução
 - Iniciar treino a partir de uma ficha cria uma sessão com snapshot dos exercícios, nomes, ordem e alvos originais.

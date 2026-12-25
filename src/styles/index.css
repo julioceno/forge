@@ -93,6 +93,7 @@ body:has([data-forge-app]) {
   --forge-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --forge-exit: cubic-bezier(0.4, 0, 0.8, 1);
   --forge-route-time: 260ms;
+  --forge-tab-time: 230ms;
   --forge-tap-time: 110ms;
 }
 
@@ -130,8 +131,21 @@ body:has([data-forge-app]) {
 :root[data-forge-navigation="forward"]::view-transition-new(forge-page) { animation-name: forge-page-push; }
 :root[data-forge-navigation="back"]::view-transition-old(forge-page) { animation-name: forge-page-pop; z-index: 1; }
 :root[data-forge-navigation="back"]::view-transition-new(forge-page) { animation-name: forge-page-under-right; }
-:root[data-forge-navigation="tab"]::view-transition-old(forge-page) { animation: forge-fade-out 140ms ease-out both; }
-:root[data-forge-navigation="tab"]::view-transition-new(forge-page) { animation: forge-fade 180ms ease-out both; }
+/* Adjacent and skipped tabs always slide according to the navigation bar order.
+   Both snapshots travel together; only the page group moves. */
+:root[data-forge-navigation="tab-forward"]::view-transition-old(forge-page) { animation-name: forge-tab-exit-left; }
+:root[data-forge-navigation="tab-forward"]::view-transition-new(forge-page) { animation-name: forge-tab-enter-right; }
+:root[data-forge-navigation="tab-back"]::view-transition-old(forge-page) { animation-name: forge-tab-exit-right; }
+:root[data-forge-navigation="tab-back"]::view-transition-new(forge-page) { animation-name: forge-tab-enter-left; }
+:root:is([data-forge-navigation="tab-forward"], [data-forge-navigation="tab-back"])::view-transition-old(forge-page),
+:root:is([data-forge-navigation="tab-forward"], [data-forge-navigation="tab-back"])::view-transition-new(forge-page) {
+  animation-duration: var(--forge-tab-time);
+}
+
+@keyframes forge-tab-exit-left { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+@keyframes forge-tab-enter-right { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes forge-tab-exit-right { from { transform: translateX(0); } to { transform: translateX(100%); } }
+@keyframes forge-tab-enter-left { from { transform: translateX(-100%); } to { transform: translateX(0); } }
 
 @keyframes forge-page-push { from { transform: translateX(100%); box-shadow: -12px 0 30px #0005; } to { transform: translateX(0); box-shadow: none; } }
 @keyframes forge-page-pop { from { transform: translateX(0); box-shadow: -12px 0 24px #0004; } to { transform: translateX(100%); box-shadow: none; } }
