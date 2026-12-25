@@ -1,6 +1,5 @@
 import { ArrowDown, ArrowUp, GripVertical } from 'lucide-react'
 import { type ReactNode } from 'react'
-import { motion } from 'motion/react'
 import { twMerge } from 'tailwind-merge'
 import { IconButton } from '../actions/icon-button'
 import { useReorderableList } from './use-reorderable-list'
@@ -11,17 +10,17 @@ export function ReorderableList<Item extends { id: string; name: string }>({ ite
   renderRow: (item: Item, index: number, handle: ReactNode) => ReactNode
   className?: string
 }) {
-  const { list, source, offsetFor, expanded, start, track, finish, cancel, handleKey, move, toggleControls } = useReorderableList(onMove)
+  const { list, source, expanded, start, track, finish, cancel, handleKey, move, toggleControls } = useReorderableList(onMove)
 
   return (
     <ol ref={list} aria-label="Ordem dos exercícios" className="relative isolate space-y-2">
       {items.map((item, index) => (
-        <motion.li
+        <li
           key={item.id}
           data-reorder-id={item.id}
           data-reorder-index={index}
           data-reorder-dragging={source === item.id ? 'true' : undefined}
-          style={{ y: offsetFor(item.id), zIndex: source === item.id ? 1 : undefined }}
+          style={{ zIndex: source === item.id ? 1 : undefined }}
           className={twMerge('relative rounded-panel border border-control-border bg-surface p-1 motion-safe:transition-colors',
             className, source === item.id && 'border-primary bg-surface-elevated shadow-lg shadow-black/40')}
         >
@@ -47,7 +46,7 @@ export function ReorderableList<Item extends { id: string; name: string }>({ ite
               onClick={() => move(index, index + 1)}
             />
           </div>}
-        </motion.li>
+        </li>
       ))}
     </ol>
   )

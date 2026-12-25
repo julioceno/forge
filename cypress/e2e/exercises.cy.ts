@@ -12,6 +12,17 @@ function openForm() {
   cy.location('pathname').should('eq', `${listPath}/novo`)
 }
 
+function openActions() {
+  cy.get('[aria-label="Ações do exercício"]').click()
+  cy.get('[role=dialog]').should('contain', 'Ações do exercício')
+}
+
+function openEdit() {
+  openActions()
+  cy.get('[role=dialog]').contains('button', 'Editar exercício').click()
+  cy.get('[role=dialog]').should('not.exist')
+}
+
 function select(trigger: string, choice: string) {
   cy.contains('button', trigger).click()
   cy.get('[role=dialog]').contains('button', new RegExp(`^${choice}$`)).click()
@@ -56,7 +67,7 @@ describe('US-001 — Biblioteca e cadastro de exercícios', () => {
     field().type('Rosca direta').should('have.value', 'Rosca direta')
     save().click()
     cy.contains('button', 'Rosca direta').click()
-    cy.get('[aria-label="Editar exercício"]').click()
+    openEdit()
     cy.contains('button', /^Bíceps$/)
       .should(($button) => expectMuscleIcon($button, 'Bíceps'))
   })
@@ -89,7 +100,7 @@ describe('US-001 — Biblioteca e cadastro de exercícios', () => {
     save().click()
     cy.reload()
     cy.contains('button', 'Agachamento Smith').should('contain.text', 'Smith').click()
-    cy.get('[aria-label="Editar exercício"]').click()
+    openEdit()
     cy.contains('button', /^Smith$/).find('use').should('have.attr', 'href').and('include', '/smith.svg')
     select('Smith', 'Leg press')
     cy.contains('button', 'Salvar alterações').click()
@@ -187,6 +198,98 @@ describe('US-001 — Biblioteca e cadastro de exercícios', () => {
     cy.get('output').should('have.text', '0 exercícios')
   })
 
+  it('oculta a exclusão no detalhe, mantém o histórico de navegação e exige confirmação separada', () => {
+    openForm()
+    fill('Supino reto')
+    save().click()
+    cy.contains('button', 'Supino reto').click()
+    cy.location('pathname').as('detailsPath', { type: 'static' })
+    cy.contains('button', /^Excluir exercício$/).should('not.exist')
+    openActions()
+    cy.go('back')
+    cy.get('[role=dialog]').should('not.exist')
+    cy.contains('h1', 'Supino reto').should('be.visible')
+    cy.get('[aria-label="Ações do exercício"]').should('be.focused')
+
+    openActions()
+    cy.get('[role=dialog]').contains('button', 'Excluir exercício').click()
+    cy.contains('[role=dialog]', 'Excluir exercício?').should('be.visible')
+    cy.get('[role=dialog]').should('have.length', 1)
+    cy.get('[role=dialog]').should('contain', 'Seus treinos anteriores serão preservados.')
+    cy.get('[role=dialog]').contains('button', 'Cancelar').click()
+    cy.get('[role=dialog]').should('not.exist')
+    cy.get('[aria-label="Ações do exercício"]').should('be.focused')
+    cy.get<string>('@detailsPath').then((path) => {
+      cy.location('pathname').should('eq', path)
+    })
+
+    openActions()
+    cy.get('[role=dialog]').contains('button', 'Excluir exercício').click()
+    cy.contains('[role=dialog]', 'Excluir exercício?').should('be.visible')
+    cy.get('[role=dialog]').contains('button', /^Excluir exercício$/).click()
+    cy.location('pathname').should('eq', listPath)
+    cy.get('[role=dialog]').should('not.exist')
+    cy.get('output').should('have.text', '0 exercícios')
+    cy.reload()
+    cy.get('output').should('have.text', '0 exercícios')
+  })
+
+  it('preserva a confirmação após falha e bloqueia fechamento e repetição enquanto exclui', () => {
+    openForm()
+    fill('Supino reto')
+    save().click()
+    cy.contains('button', 'Supino reto').click()
+    cy.location('pathname').as('detailsPath', { type: 'static' })
+    openActions()
+    cy.get('[role=dialog]').contains('button', 'Excluir exercício').click()
+    cy.contains('[role=dialog]', 'Excluir exercício?').should('be.visible')
+
+    cy.window().then((win) => {
+      cy.stub(win.indexedDB, 'open').as('failedOpen').throws(new DOMException('Falha de teste', 'QuotaExceededError'))
+    })
+    cy.get('[role=dialog]').contains('button', /^Excluir exercício$/).click()
+    cy.get('[role=dialog] [role=alert]').should('contain.text', 'Não foi possível excluir o exercício.')
+    cy.get('[role=dialog]').contains('button', 'Cancelar').should('be.enabled')
+    cy.get<string>('@detailsPath').then((path) => cy.location('pathname').should('eq', path))
+    cy.get('@failedOpen').then((stub) => (stub as unknown as sinon.SinonStub).restore())
+
+    let release: (() => void) | undefined
+    cy.window().then((win) => {
+      const open = win.indexedDB.open.bind(win.indexedDB)
+      // Hold the real database open result until the pending UI has been checked.
+      cy.stub(win.indexedDB, 'open').callsFake((...args: Parameters<IDBFactory['open']>) => {
+        const request = open(...args)
+        let success: IDBOpenDBRequest['onsuccess'] = null
+        Object.defineProperty(request, 'onsuccess', { set: (handler) => { success = handler } })
+        request.addEventListener('success', (event) => {
+          release = () => success?.call(request, event)
+        })
+        return request
+      }).as('pendingOpen')
+    })
+    cy.get('[role=dialog]').contains('button', /^Excluir exercício$/).then(($button) => {
+      $button[0].click()
+      $button[0].click()
+    })
+    cy.get('[role=dialog]').contains('button', 'Excluindo…').should('be.disabled')
+    cy.get('[role=dialog]').contains('button', 'Cancelar').should('be.disabled')
+    cy.get('[role=dialog] [role=alert]').should('not.exist')
+    cy.press(Cypress.Keyboard.Keys.ESC)
+    cy.get('[role=dialog] [aria-label=Fechar]').click()
+    cy.go('back')
+    cy.contains('[role=dialog]', 'Excluir exercício?').should('be.visible')
+    cy.get<string>('@detailsPath').then((path) => cy.location('pathname').should('eq', path))
+    cy.get('@pendingOpen').should('have.been.calledOnce')
+    cy.wrap(null).should(() => expect(release).to.be.a('function'))
+    cy.get('@pendingOpen').then((stub) => (stub as unknown as sinon.SinonStub).restore())
+    cy.then(() => release!())
+    cy.location('pathname').should('eq', listPath)
+    cy.get('[role=dialog]').should('not.exist')
+    cy.get('output').should('have.text', '0 exercícios')
+    cy.reload()
+    cy.get('output').should('have.text', '0 exercícios')
+  })
+
   it('edita os campos preservando a identidade, confirma a gravação e dispensa recarga', () => {
     openForm()
     fill('Supino reto')
@@ -194,7 +297,7 @@ describe('US-001 — Biblioteca e cadastro de exercícios', () => {
     cy.contains('button', 'Supino reto').click()
     cy.location('pathname').as('detailsPath', { type: 'static' })
     cy.window().its('document').as('originalDocument', { type: 'static' })
-    cy.get('[aria-label="Editar exercício"]').click()
+    openEdit()
     cy.contains('h1', 'Editar exercício').should('be.visible')
     cy.contains('button', 'Salvar alterações').should('be.disabled')
     field().should('have.value', 'Supino reto').clear().type('Crucifixo inclinado')
@@ -227,7 +330,7 @@ describe('US-001 — Biblioteca e cadastro de exercícios', () => {
     fill('Crucifixo reto')
     save().click()
     cy.contains('button', 'Crucifixo reto').click()
-    cy.get('[aria-label="Editar exercício"]').click()
+    openEdit()
     field().clear().type(' SUPÍNO  reto ')
     cy.contains('button', 'Salvar alterações').click()
     cy.get('[role=alert]').should('contain.text', 'Já existe um exercício')
@@ -238,7 +341,7 @@ describe('US-001 — Biblioteca e cadastro de exercícios', () => {
     cy.get('[aria-label="Voltar ao exercício"]').click()
     cy.get('[role=alertdialog]').contains('button', 'Descartar').click()
     cy.contains('h1', 'Crucifixo reto').should('be.visible')
-    cy.get('[aria-label="Editar exercício"]').click()
+    openEdit()
     field().should('have.value', 'Crucifixo reto')
     cy.get('[aria-label="Voltar ao exercício"]').click()
     cy.contains('h1', 'Crucifixo reto').should('be.visible')
@@ -300,7 +403,7 @@ describe('US-001 — Biblioteca e cadastro de exercícios', () => {
     cy.contains('button', 'Sair mantendo o treino').click()
     cy.visit(listPath)
     cy.contains('button', 'Supino reto').click()
-    cy.get('[aria-label="Editar exercício"]').click()
+    openEdit()
     field().clear().type('Supino máquina')
     select('Barra', 'Máquina')
     cy.contains('button', 'Salvar alterações').click()

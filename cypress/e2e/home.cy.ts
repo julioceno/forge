@@ -8,8 +8,8 @@ describe('Início do Forge', () => {
     cy.visit('/app')
     completeEmptyOnboarding()
     cy.get('h1').should('contain.text', 'Bo')
-    cy.contains('h2', 'Nenhuma ficha disponível').should('be.visible')
-    cy.contains('button', 'Iniciar treino').should('be.disabled')
+    cy.contains('h2', 'Chegou a hora de treinar').should('be.visible')
+    cy.contains('button', 'Treinar agora').should('be.enabled')
     cy.get('button[aria-label="Registrar treino manualmente"]').should('be.enabled').and('have.class', 'bg-surface')
     cy.get('main').should('not.contain.text', 'Upper A')
     cy.get('button[aria-label="Abrir ajustes"]').should('not.exist')
@@ -17,7 +17,7 @@ describe('Início do Forge', () => {
     cy.get('main button').should(($buttons) => {
       expect($buttons.toArray().filter((button) => button.textContent?.trim() === 'Treino livre')).to.have.length(1)
     })
-    cy.contains('button', 'Iniciar treino').parent().should('not.contain.text', 'Treino livre')
+    cy.contains('button', 'Treinar agora').parent().should('not.contain.text', 'Treino livre')
 
     for (const width of [320, 360, 390]) {
       cy.viewport(width, 740)
@@ -28,7 +28,7 @@ describe('Início do Forge', () => {
         expect(control.left).to.be.at.least(title.right)
         expect(control.right).to.be.at.most(width)
       })
-      cy.contains('button', 'Iniciar treino').parent().should(($actions) => {
+      cy.contains('button', 'Treinar agora').parent().should(($actions) => {
         const bounds = $actions[0].getBoundingClientRect()
         for (const button of $actions.find('button').toArray()) {
           const range = button.ownerDocument.createRange()
@@ -42,6 +42,15 @@ describe('Início do Forge', () => {
         }
       })
     }
+
+    cy.contains('button', 'Treinar agora').click()
+    cy.get('[role=dialog]').contains('Nenhuma ficha cadastrada').should('be.visible')
+    cy.get('[role=dialog]').contains('button', 'Criar ficha').click()
+    cy.location('pathname').should('eq', '/app/fichas/nova')
+    cy.get('[role=dialog]').should('not.exist')
+    cy.go('back')
+    cy.location('pathname').should('eq', '/app')
+    cy.get('[role=dialog]').should('not.exist')
 
     cy.document().then((doc) => { doc.documentElement.dataset.homeNavigationTest = 'same-document' })
     cy.get('#treinos').contains('a', 'Evolução').should('contain.text', 'Acompanhe seu progresso').click()

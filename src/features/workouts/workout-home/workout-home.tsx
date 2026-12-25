@@ -1,24 +1,25 @@
 import { ClipboardPenLine, Dumbbell, Play } from 'lucide-react'
 import { Button } from '../../../components/forge/actions/button'
-import { useWorkout } from '../hooks/use-workout'
 import { HomeScreen } from '../../home/home-screen/home-screen'
-import { StartWorkoutButton } from '../start-workout-button/start-workout-button'
+import { WorkoutRoutineSheet } from './workout-routine-sheet'
 import { useWorkoutHome } from './use-workout-home'
 
 export function WorkoutHome() {
-  const { routine, progress, openManual, session, busy, ready, continueWorkout, startFreeWorkout } = useWorkoutHome()
-  const workout = session ?? routine
-  const { history } = useWorkout()
+  const {
+    routines, progress, history, workout, hasRoutines, openManual, session, busy, ready,
+    continueWorkout, startWorkout, startFreeWorkout, createRoutine,
+  } = useWorkoutHome()
   const buttonClass = 'gap-1 px-1 text-[11px] leading-none whitespace-nowrap [&_svg]:size-3.5 min-[350px]:px-1.5 min-[350px]:text-xs min-[350px]:[&_svg]:size-4 min-[480px]:gap-2 min-[480px]:px-3 min-[480px]:text-sm min-[480px]:[&_svg]:size-5'
 
   return (
     <HomeScreen
-      workout={workout && { name: workout.name, exerciseCount: workout.exercises.length }}
+      workout={workout}
+      hasRoutines={hasRoutines}
       progress={progress}
       history={history}
       freeWorkoutAction={!session && (
         <Button variant="ghost" className="min-h-11 gap-1.5 px-2 font-semibold whitespace-nowrap [&_svg]:size-4"
-          icon={<Dumbbell aria-hidden="true" />} disabled={!ready} loading={busy} onClick={() => void startFreeWorkout()}>
+          icon={<Dumbbell aria-hidden="true" />} disabled={!ready} loading={busy} onClick={startFreeWorkout}>
           Treino livre
         </Button>
       )}
@@ -28,10 +29,15 @@ export function WorkoutHome() {
             <Button className={buttonClass} loading={busy} icon={<Play aria-hidden="true" />} onClick={continueWorkout}>
               {session.phase === 'paused' ? 'Retomar treino' : 'Continuar treino'}
             </Button>
-          ) : routine ? (
-            <StartWorkoutButton className={buttonClass} routine={routine} />
           ) : (
-            <Button className={buttonClass} disabled icon={<Play aria-hidden="true" />}>Iniciar treino</Button>
+            <WorkoutRoutineSheet
+              routines={routines}
+              ready={ready}
+              busy={busy}
+              className={buttonClass}
+              onStart={startWorkout}
+              onCreate={createRoutine}
+            />
           )}
           <Button
             className={buttonClass}

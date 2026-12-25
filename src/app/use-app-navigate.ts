@@ -1,5 +1,5 @@
 import { useLocation, useNavigate, resolvePath, type NavigateFunction, type NavigateOptions, type To } from 'react-router'
-import { isTabChange, normalizeRoute } from './route-motion'
+import { normalizeRoute } from './route-motion'
 import { isAppleTouchDevice, markAppHistoryNavigation } from './native-history-motion'
 
 /** Opt in to the router's snapshot transition without remounting the route tree. */
@@ -20,7 +20,7 @@ export function useAppNavigate(): NavigateFunction {
     const modalOpen = Boolean(document.querySelector('[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]'))
     return navigate(to, {
       ...options,
-      viewTransition: changedScreen && !isTabChange(location.pathname, destination.pathname) && !modalOpen && !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+      viewTransition: changedScreen && !modalOpen && !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     })
   }
 

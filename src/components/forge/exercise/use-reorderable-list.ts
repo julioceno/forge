@@ -1,11 +1,12 @@
 import { animate, motionValue, useReducedMotion, type MotionValue } from 'motion/react'
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
 
-type Row = { id: string; top: number; height: number }
+type Row = { id: string; element: HTMLLIElement; top: number; height: number }
 type Drag = {
   pointer: number
   index: number
   startY: number
+  startOffset: number
   listTop: number
   y: number
   target: number
@@ -23,6 +24,7 @@ export function useReorderableList(onMove: (from: number, to: number) => void) {
   const frame = useRef(0)
   const suppressClick = useRef(false)
   const offsets = useRef(new Map<string, MotionValue<number>>())
+  const settlement = useRef(0)
   const beforeMove = useRef<Map<string, number> | null>(null)
   const [source, setSource] = useState<string>()
   const [expanded, setExpanded] = useState<string>()
@@ -41,16 +43,40 @@ export function useReorderableList(onMove: (from: number, to: number) => void) {
   function measureRows(): Row[] {
     return Array.from(list.current?.children ?? []).map((element) => {
       const row = element as HTMLLIElement
-      return { id: row.dataset.reorderId!, top: row.offsetTop, height: row.offsetHeight }
+      return { id: row.dataset.reorderId!, element: row, top: row.offsetTop, height: row.offsetHeight }
     })
   }
 
-  function slide(id: string, y: number) {
-    const value = offsetFor(id)
+  // One owner for row transforms. Updating the DOM with each value avoids
+  // waiting for a second animation-frame renderer after a React reorder.
+  function writeOffset(row: Row, y: number) {
+    row.element.style.transform = y === 0 ? '' : `translateY(${y}px)`
+  }
+
+  function setOffset(row: Row, y: number) {
+    const value = offsetFor(row.id)
+    value.stop()
+    value.set(y)
+    writeOffset(row, y)
+  }
+
+  function slide(row: Row, y: number) {
+    const value = offsetFor(row.id)
+    value.stop()
     if (reduced) {
-      value.stop()
-      value.set(y)
-    } else animate(value, y, spring)
+      setOffset(row, y)
+      return
+    }
+    return animate(value, y, { ...spring, velocity: 0, onUpdate: (offset) => writeOffset(row, offset) })
+  }
+
+  function settle(rows = measureRows()) {
+    const generation = ++settlement.current
+    const animations = rows.map((row) => slide(row, 0))
+    // Keep the released row above its neighbours until all reach their slots.
+    void Promise.all(animations).then(() => {
+      if (generation === settlement.current) setSource(undefined)
+    })
   }
 
   // After changing the actual order, preserve every row's visual position
@@ -61,17 +87,19 @@ export function useReorderableList(onMove: (from: number, to: number) => void) {
     if (current && (current.rows.length !== rows.length ||
       rows.some((row, index) => row.id !== current.rows[index].id || row.height !== current.rows[index].height))) {
       clearDrag()
-      snapBack()
+      settle()
     }
     const positions = beforeMove.current
     beforeMove.current = null
-    if (positions) {
+    if (positions && list.current) {
+      const listTop = list.current.getBoundingClientRect().top
+      // React has committed the new DOM order. Compensate the layout change
+      // synchronously before paint, including any in-flight neighbour spring.
       for (const row of rows) {
-        const value = offsetFor(row.id)
-        value.stop()
-        value.set(reduced ? 0 : (positions.get(row.id) ?? row.top) - row.top)
-        slide(row.id, 0)
+        const slot = row.element.getBoundingClientRect().top - listTop - offsetFor(row.id).get()
+        setOffset(row, reduced ? 0 : (positions.get(row.id) ?? slot) - slot)
       }
+      settle(rows)
     }
     const currentIds = new Set(rows.map(({ id }) => id))
     for (const [id, value] of offsets.current) {
@@ -84,6 +112,7 @@ export function useReorderableList(onMove: (from: number, to: number) => void) {
   useEffect(() => {
     const values = offsets.current
     return () => {
+      settlement.current++
       cancelAnimationFrame(frame.current)
       for (const value of values.values()) value.stop()
     }
@@ -95,9 +124,9 @@ export function useReorderableList(onMove: (from: number, to: number) => void) {
     const row = rows[index]
     const first = rows[0]
     const last = rows[rows.length - 1]
-    const distance = current.y - current.startY + current.listTop - list.current.getBoundingClientRect().top
+    const distance = current.startOffset + current.y - current.startY + current.listTop - list.current.getBoundingClientRect().top
     const y = Math.max(first.top - row.top, Math.min(last.top + last.height - row.top - row.height, distance))
-    offsetFor(row.id).set(y)
+    setOffset(row, y)
 
     // Use the moving edge, rather than the translated element's hit target.
     // This also works when the dragged exercise is taller than its neighbours.
@@ -118,7 +147,7 @@ export function useReorderableList(onMove: (from: number, to: number) => void) {
       if (position === index) continue
       const shift = position > index && position <= target ? -row.height - gap
         : position < index && position >= target ? row.height + gap : 0
-      slide(item.id, shift)
+      slide(item, shift)
     }
   }
 
@@ -143,12 +172,13 @@ export function useReorderableList(onMove: (from: number, to: number) => void) {
     const rows = measureRows()
     if (!rows[index]) return
     suppressClick.current = false
-    for (const value of offsets.current.values()) {
-      value.stop()
-      value.set(0)
-    }
+    settlement.current++
+    // A second drag can start while the previous drop is still settling.
+    // Freeze the visible offsets rather than jumping to their final slots.
+    for (const value of offsets.current.values()) value.stop()
     drag.current = {
       pointer: event.pointerId, index, startY: event.clientY, listTop: list.current.getBoundingClientRect().top,
+      startOffset: offsetFor(rows[index].id).get(),
       y: event.clientY, target: index, active: false, rows,
       scroller: event.currentTarget.closest('main'), handle: event.currentTarget,
     }
@@ -161,6 +191,7 @@ export function useReorderableList(onMove: (from: number, to: number) => void) {
     if (!current.active) {
       if (Math.abs(event.clientY - current.startY) < 8) return
       current.active = true
+      current.target = -1
       suppressClick.current = true
       setSource(current.rows[current.index].id)
     }
@@ -174,23 +205,24 @@ export function useReorderableList(onMove: (from: number, to: number) => void) {
     drag.current = null
     cancelAnimationFrame(frame.current)
     frame.current = 0
-    setSource(undefined)
     if (current?.handle.hasPointerCapture(current.pointer)) current.handle.releasePointerCapture(current.pointer)
-  }
-
-  function snapBack() {
-    for (const id of offsets.current.keys()) slide(id, 0)
   }
 
   function cancel(event: PointerEvent<HTMLButtonElement>) {
     if (drag.current?.pointer !== event.pointerId) return
     clearDrag()
-    snapBack()
+    settle()
   }
 
   function move(from: number, to: number) {
-    if (from === to || drag.current) return
-    beforeMove.current = new Map(measureRows().map((row) => [row.id, row.top + offsetFor(row.id).get()]))
+    if (from === to || drag.current || !list.current) return
+    const rows = measureRows()
+    if (!rows[from] || !rows[to]) return
+    const listTop = list.current.getBoundingClientRect().top
+    settlement.current++
+    for (const value of offsets.current.values()) value.stop()
+    beforeMove.current = new Map(rows.map((row) => [row.id, row.element.getBoundingClientRect().top - listTop]))
+    setSource(rows[from].id)
     onMove(from, to)
   }
 
@@ -200,14 +232,14 @@ export function useReorderableList(onMove: (from: number, to: number) => void) {
     track(event)
     clearDrag()
     if (current.active && current.index !== current.target) move(current.index, current.target)
-    else if (current.active) snapBack()
+    else settle()
   }
 
   function handleKey(event: KeyboardEvent<HTMLButtonElement>) {
     if (event.key !== 'Escape' || !drag.current) return
     event.preventDefault()
     clearDrag()
-    snapBack()
+    settle()
   }
 
   function toggleControls(event: MouseEvent<HTMLButtonElement>, itemId: string) {
@@ -217,5 +249,5 @@ export function useReorderableList(onMove: (from: number, to: number) => void) {
     suppressClick.current = false
   }
 
-  return { list, source, offsetFor, expanded, start, track, finish, cancel, handleKey, move, toggleControls }
+  return { list, source, expanded, start, track, finish, cancel, handleKey, move, toggleControls }
 }

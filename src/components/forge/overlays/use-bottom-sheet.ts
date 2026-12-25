@@ -1,9 +1,14 @@
 import { animate, useMotionValue, useReducedMotion } from 'motion/react'
-import { useEffect, useId, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useId, useImperativeHandle, useRef, useState, type PointerEvent, type Ref } from 'react'
+
+export type BottomSheetControls = {
+  open: () => void
+  finishThen: (action: () => void) => void
+}
 
 const historyKey = 'forgeBottomSheet'
 
-export function useBottomSheet(confirmDismiss?: () => boolean) {
+export function useBottomSheet(confirmDismiss?: () => boolean, controls?: Ref<BottomSheetControls>) {
   const id = useId()
   const [open, setOpen] = useState(false)
   const offset = useMotionValue(0)
@@ -143,6 +148,8 @@ export function useBottomSheet(confirmDismiss?: () => boolean) {
     afterClose.current = action
     if (!changeOpen(false, true)) afterClose.current = undefined
   }
+
+  useImperativeHandle(controls, () => ({ open: () => { changeOpen(true) }, finishThen }))
 
   return { id, open, offset, changeOpen, startDrag, moveDrag, endDrag, resetDrag, closeAutoFocus, finish, finishThen }
 }

@@ -1,5 +1,6 @@
 import { useAppNavigate } from '../../../app/use-app-navigate'
 import { useEffect, useState } from 'react'
+import type { Routine } from '../../routines/routine-schema'
 import { workoutProgress } from '../workout-progress'
 import { resumeSession } from '../workout-model'
 import { useWorkout } from '../hooks/use-workout'
@@ -20,17 +21,22 @@ export function useWorkoutHome() {
     void navigate('/app/treino')
   }
 
-  async function startFreeWorkout() {
-    if (await start()) void navigate('/app/treino')
+  async function startWorkout(routine?: Routine) {
+    if (await start(routine)) void navigate('/app/treino')
   }
 
   return {
     ready,
-    startFreeWorkout,
+    history,
+    hasRoutines: routines.length > 0,
+    workout: session && { name: session.name, exerciseCount: session.exercises.length },
+    startWorkout,
+    startFreeWorkout: () => startWorkout(),
+    createRoutine: () => void navigate('/app/fichas/nova'),
     session,
     busy,
     continueWorkout,
-    routine: routines[0],
+    routines,
     progress: workoutProgress(history),
     openManual: () => void navigate('/app/historico/novo'),
   }

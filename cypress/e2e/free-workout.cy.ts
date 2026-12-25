@@ -69,7 +69,7 @@ describe('Treino livre', () => {
   it('começa vazio, registra séries, retoma após recarga e salva uma sessão sem alterar a ficha', () => {
     seed(true)
     cy.viewport(320, 740)
-    cy.contains('h2', 'Push A').should('be.visible')
+    cy.contains('h2', 'Chegou a hora de treinar').should('be.visible')
     cy.get('#treinos').contains('button', /^Treino livre$/).should('be.enabled').click()
     cy.location('pathname').should('eq', '/app/treino')
     cy.contains('h1', 'Treino livre').should('be.visible')
@@ -119,7 +119,7 @@ describe('Treino livre', () => {
 
   it('permite cadastrar o primeiro exercício durante um treino livre e encerrar sem criar histórico vazio', () => {
     seed(false)
-    cy.contains('Nenhuma ficha disponível').should('be.visible')
+    cy.contains('Chegou a hora de treinar').should('be.visible')
     cy.get('#treinos').contains('button', /^Treino livre$/).should('be.enabled').click()
     button('Adicionar exercício').click()
     cy.contains('Nenhum exercício encontrado').should('be.visible')

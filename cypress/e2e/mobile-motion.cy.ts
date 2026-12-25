@@ -81,11 +81,11 @@ describe('Navegação mobile e continuidade de estado', () => {
     })
     cy.get('nav[aria-label="Navegação principal"]').contains('Exercícios').click()
     cy.get('output').should('have.text', '24 exercícios')
-    cy.get('html').should('have.attr', 'data-forge-navigation', 'tab')
+    cy.get('html').should('have.attr', 'data-forge-navigation', 'tab-back')
     cy.get('input[type=search]').type('21').should('have.value', '21')
     cy.get('output').should('have.text', '1 exercício')
     cy.then(() => { observer.disconnect(); expect(flashes).to.eq(0) })
-    cy.get('html').should('have.attr', 'data-forge-navigation', 'tab')
+    cy.get('html').should('have.attr', 'data-forge-navigation', 'tab-back')
     cy.get('nav[aria-label="Navegação principal"]').contains('Fichas').click()
     cy.get('nav[aria-label="Navegação principal"]').contains('Exercícios').click()
     cy.get('input[type=search]').should('have.value', '21')
@@ -122,6 +122,77 @@ describe('Navegação mobile e continuidade de estado', () => {
     })
   })
 
+  it('desliza as abas na ordem da barra sem mover ou remontar o shell', () => {
+    let supported = false
+    let finished = 0
+    let header: HTMLElement
+    let nav: HTMLElement
+    let top = 0
+    const animationsByDirection = new Map<string, string[]>()
+    cy.document().then((doc) => {
+      doc.documentElement.dataset.motionTest = 'sem-reload'
+      header = doc.querySelector<HTMLElement>('#ajustes')!
+      nav = doc.querySelector<HTMLElement>('[data-forge-bottom-nav]')!
+      top = nav.getBoundingClientRect().top
+      supported = typeof doc.startViewTransition === 'function'
+      if (!supported) return
+      const start = doc.startViewTransition.bind(doc)
+      cy.stub(doc, 'startViewTransition').callsFake((options: Parameters<Document['startViewTransition']>[0]) => {
+        const transition = start(options)
+        void transition.ready.then(() => {
+          const direction = doc.documentElement.dataset.forgeNavigation!
+          const names = doc.getAnimations()
+            .filter((animation): animation is CSSAnimation => 'animationName' in animation)
+            .map((animation) => animation.animationName)
+          animationsByDirection.set(direction, names)
+        }).catch(() => {})
+        void transition.finished.then(() => { finished += 1 }, () => { finished += 1 })
+        return transition
+      })
+    })
+    // Skipping a tab also uses the bar order, not the history-stack direction.
+    cy.get('[data-forge-bottom-nav]').contains('Evolução').click()
+    cy.location('pathname').should('eq', '/app/evolucao')
+    cy.get('html').should('have.attr', 'data-forge-navigation', 'tab-forward')
+    cy.wrap(null).should(() => {
+      if (supported) {
+        expect(animationsByDirection.get('tab-forward')).to.include.members(['forge-tab-exit-left', 'forge-tab-enter-right'])
+        expect(finished).to.eq(1)
+      }
+    })
+    cy.get('[data-forge-bottom-nav]').contains('Exercícios').click()
+    cy.location('pathname').should('eq', listPath)
+    cy.get('html').should('have.attr', 'data-forge-navigation', 'tab-back')
+    cy.wrap(null).should(() => {
+      if (supported) {
+        expect(animationsByDirection.get('tab-back')).to.include.members(['forge-tab-exit-right', 'forge-tab-enter-left'])
+        expect(finished).to.eq(2)
+      }
+    })
+    cy.get('html').should('have.attr', 'data-motion-test', 'sem-reload')
+    cy.get('#ajustes').should(($header) => expect($header[0]).to.eq(header))
+    cy.get('[data-forge-bottom-nav]').should(($nav) => {
+      expect($nav[0]).to.eq(nav)
+      expect($nav[0].getBoundingClientRect().top).to.be.closeTo(top, 1)
+    })
+  })
+
+  it('permite trocar de aba rapidamente e mantém a última seleção', () => {
+    cy.get('input[type=search]').type('21').should('have.value', '21')
+    cy.get('[data-forge-bottom-nav]').contains('Fichas').click()
+    cy.location('pathname').should('eq', '/app/fichas')
+    cy.get('[data-forge-bottom-nav]').then(($nav) => {
+      // Real click handlers in a burst, without Cypress waiting for animations.
+      for (const path of ['/app', '/app/ajustes', '/app/exercicios']) {
+        $nav[0].querySelector<HTMLAnchorElement>(`a[href="${path}"]`)!.click()
+      }
+    })
+    cy.location('pathname').should('eq', listPath)
+    cy.get('[data-forge-bottom-nav] a[aria-current=page]').should('contain.text', 'Exercícios')
+    cy.get('input[type=search]').should('have.value', '21')
+    cy.get('output').should('have.text', '1 exercício')
+  })
+
   it('respeita a preferência por movimento reduzido sem impedir navegação', () => {
     // CDP emulates the media preference itself, rather than stubbing Motion.
     // The project's CI browser is Chrome; other engines exercise the same
@@ -151,6 +222,9 @@ describe('Navegação mobile e continuidade de estado', () => {
     cy.then(() => expect(snapshots).to.eq(0))
     cy.get('[aria-label="Voltar à biblioteca"]').click()
     cy.location('pathname').should('eq', listPath)
+    cy.get('[data-forge-bottom-nav]').contains('Fichas').click()
+    cy.location('pathname').should('eq', '/app/fichas')
+    cy.then(() => expect(snapshots).to.eq(0))
   })
 })
 
@@ -256,9 +330,27 @@ describe('Histórico nativo do iOS e botão Voltar do Forge', () => {
     cy.get('output').should('have.text', '24 exercícios')
   })
 
-  it('não anima o retorno nativo entre abas, mesmo sem um snapshot anterior', () => {
+  it('não anima o retorno nativo entre abas, mesmo com snapshots anteriores', () => {
+    let supported = false
+    let snapshots = 0
+    let finished = 0
+    cy.document().then((doc) => {
+      supported = typeof doc.startViewTransition === 'function'
+      if (!supported) return
+      const start = doc.startViewTransition.bind(doc)
+      cy.stub(doc, 'startViewTransition').callsFake((options: Parameters<Document['startViewTransition']>[0]) => {
+        snapshots += 1
+        const transition = start(options)
+        void transition.finished.then(() => { finished += 1 }, () => { finished += 1 })
+        return transition
+      })
+    })
     cy.get('nav[aria-label="Navegação principal"]').contains('Fichas').click()
     cy.contains('Nenhuma ficha cadastrada').should('be.visible')
+    cy.get('html').should('have.attr', 'data-forge-navigation', 'tab-forward')
+    cy.wrap(null).should(() => {
+      if (supported) expect(finished).to.eq(1)
+    })
     cy.go('back')
     cy.location('pathname').should('eq', path)
     cy.get('html').should('have.attr', 'data-forge-navigation', 'native')
@@ -267,6 +359,7 @@ describe('Histórico nativo do iOS e botão Voltar do Forge', () => {
     cy.location('pathname').should('eq', '/app/fichas')
     cy.get('html').should('have.attr', 'data-forge-navigation', 'native')
     cy.contains('Nenhuma ficha cadastrada').should('be.visible')
+    cy.then(() => expect(snapshots).to.eq(supported ? 1 : 0))
   })
 
   it('mantém treino livre e séries registradas ao voltar pelo histórico do iPhone', () => {

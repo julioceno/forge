@@ -13,6 +13,7 @@ import { TodayWorkoutCard, type TodayWorkout } from '../today-workout-card/today
 type HomeProps = {
   name?: string
   workout?: TodayWorkout
+  hasRoutines?: boolean
   workoutAction?: ReactNode
   freeWorkoutAction?: ReactNode
   progress?: HomeProgressData
@@ -28,7 +29,7 @@ function greeting(hour: number) {
   return 'Boa noite'
 }
 
-export function HomeScreen({ name, workout, workoutAction, freeWorkoutAction, progress = emptyProgress, preview, history }: HomeProps) {
+export function HomeScreen({ name, workout, hasRoutines = Boolean(workout), workoutAction, freeWorkoutAction, progress = emptyProgress, preview, history }: HomeProps) {
   const stats = history ? weeklyStats(history) : undefined
   const latestRecord = history ? personalRecords(history)[0] : undefined
   const now = new Date()
@@ -71,7 +72,7 @@ export function HomeScreen({ name, workout, workoutAction, freeWorkoutAction, pr
           <h2 id="treinos-titulo" className="text-xl font-bold tracking-tight sm:text-2xl">Treinos</h2>
           {freeWorkoutAction}
         </div>
-        <ListRow title="Meus treinos" description={workout ? 'Gerencie seus treinos' : 'Nenhuma ficha cadastrada'}
+        <ListRow title="Meus treinos" description={hasRoutines ? 'Gerencie seus treinos' : 'Nenhuma ficha cadastrada'}
           className="min-h-17" icon={<Dumbbell className="text-primary" aria-hidden="true" />}
           {...(preview ? {
             wrapAction: (trigger: ReactElement) => (

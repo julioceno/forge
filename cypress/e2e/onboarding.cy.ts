@@ -108,7 +108,7 @@ describe('Primeiro acesso ao Forge', () => {
       expect(status).to.eq('complete')
     })
     cy.reload()
-    cy.contains('Nenhuma ficha disponível').should('be.visible')
+    cy.contains('Chegou a hora de treinar').should('be.visible')
     cy.get('[data-forge-onboarding]').should('not.exist')
   })
 

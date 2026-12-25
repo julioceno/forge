@@ -18,13 +18,13 @@ export function TodayWorkoutCard({ workout, action }: { workout?: TodayWorkout; 
         className="tap-control pointer-events-none absolute inset-0 -z-20 size-full object-cover object-[center_58%]" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-r from-background/95 via-background/65 to-background/10" />
       <p className="text-sm text-text-secondary sm:text-base">Treino de hoje</p>
-      <h2 className="mt-2 text-2xl leading-tight font-bold sm:text-3xl">{workout?.name ?? 'Nenhuma ficha disponível'}</h2>
+      <h2 className="mt-2 text-2xl leading-tight font-bold sm:text-3xl">{workout?.name ?? 'Chegou a hora de treinar'}</h2>
       {workout ? (
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
           {workout.durationMinutes !== undefined && <span className="flex items-center gap-1.5"><Clock className="size-4 text-text-secondary" aria-hidden="true" />~ {workout.durationMinutes} min</span>}
           <span className="flex items-center gap-1.5"><Dumbbell className="size-4 text-text-secondary" aria-hidden="true" />{workout.exerciseCount} {workout.exerciseCount === 1 ? 'exercício' : 'exercícios'}</span>
         </div>
-      ) : <p className="mt-2 max-w-56 text-sm text-text-secondary">Cadastre uma ficha ou comece um treino livre.</p>}
+      ) : <p className="mt-2 max-w-64 text-sm text-text-secondary">Selecione uma ficha para começar.</p>}
       <div className="mt-6">
         {action ?? (workout ? (
           <BottomSheet title={workout.name}
@@ -32,7 +32,7 @@ export function TodayWorkoutCard({ workout, action }: { workout?: TodayWorkout; 
             <p className="text-sm text-text-secondary">Esta ficha faz parte da prévia da tela. Aqui você pode conferir os dados do treino.</p>
             <p className="mt-3 font-semibold">{workout.exerciseCount} {workout.exerciseCount === 1 ? 'exercício' : 'exercícios'}{workout.durationMinutes !== undefined && ` · ~ ${workout.durationMinutes} min`}</p>
           </BottomSheet>
-        ) : <Button variant="secondary" disabled className="w-full" icon={<Play aria-hidden="true" />}>Iniciar treino</Button>)}
+        ) : <Button variant="secondary" disabled className="w-full" icon={<Play aria-hidden="true" />}>Treinar agora</Button>)}
       </div>
     </Card>
   )

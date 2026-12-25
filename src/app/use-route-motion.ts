@@ -33,9 +33,8 @@ export function useRouteMotion(main: RefObject<HTMLElement | null>, enabled: boo
 
     document.documentElement.dataset.forgeNavigation = direction
 
-    // Tab changes and browsers without a snapshot transition: no transform on a
-    // scroll ancestor (fixed footers must
-    // remain attached to the viewport). A quick fade still avoids a hard cut.
+    // Without a snapshot transition, keep fixed footers attached to the viewport.
+    // A quick fade avoids a hard cut without transforming their scroll ancestor.
     if (!reduced && !transitioning) {
       const animation = main.current?.animate(
         [{ opacity: 0.77 }, { opacity: 1 }],
