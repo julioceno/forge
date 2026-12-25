@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { deleteWorkoutRecord, readWorkoutData, writeSession, writeWorkoutRecord } from '../../../storage/workout-library'
 import { useWorkoutLibrary } from './use-workout-library'
+import { readWeeklyGoal, writeWeeklyGoal } from '../../../storage/weekly-goal'
 import type { Routine } from '../../routines/routine-schema'
 import { elapsedTime, makeWorkout, realizedRecord, type Session, type WorkoutRecord } from '../workout-model'
 
 export function useWorkoutState() {
   const [session, setSession] = useState<Session>()
   const [history, setHistory] = useState<WorkoutRecord[]>([])
+  const [weeklyTarget, setWeeklyTarget] = useState<number>()
   const library = useWorkoutLibrary()
   const { refreshLibrary } = library
   const [ready, setReady] = useState(false)
@@ -23,10 +25,11 @@ export function useWorkoutState() {
   }
 
   async function initialize() {
-    const [data] = await Promise.all([readWorkoutData(), refreshLibrary()])
+    const [data, , goal] = await Promise.all([readWorkoutData(), refreshLibrary(), readWeeklyGoal()])
     persisted.current = data.session
     replace(data.session)
     setHistory(data.history)
+    setWeeklyTarget(goal)
     setReady(true)
     setError('')
   }
@@ -77,13 +80,14 @@ export function useWorkoutState() {
     }
   }
 
-  function start(routine: Routine) {
+  function start(routine?: Routine) {
     return exclusive(async () => {
       if (current.current) return current.current
       const library = await refreshLibrary()
       const now = Date.now()
       const next: Session = {
-        ...makeWorkout(library, routine), performedAt: now, runningSince: now, elapsed: 0, phase: 'active', version: 1,
+        ...makeWorkout(library, routine), name: routine?.name ?? 'Treino livre',
+        performedAt: now, runningSince: now, elapsed: 0, phase: 'active', version: 1,
       }
       try {
         persisted.current = await writeSession(undefined, next)
@@ -135,9 +139,18 @@ export function useWorkoutState() {
     setHistory((items) => items.filter((item) => item.id !== id))
   }
 
+  async function saveWeeklyTarget(next?: number) {
+    await writeWeeklyGoal(next)
+    setWeeklyTarget(next)
+  }
+
+  async function refreshAfterRestore() {
+    await initialize()
+  }
+
   function retry() {
     void (ready ? flush() : initialize()).catch(() => setError('Não foi possível salvar ou recuperar o treino.'))
   }
 
-  return { ...library, session, history, ready, busy, error, start, close, update, saveRecord, removeRecord, retry }
+  return { ...library, session, history, weeklyTarget, saveWeeklyTarget, refreshAfterRestore, ready, busy, error, start, close, update, saveRecord, removeRecord, retry }
 }

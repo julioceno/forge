@@ -14,11 +14,13 @@ export function useAppShell(preview: boolean, navigation: readonly { value: stri
   const inWorkout = location.pathname.startsWith('/app/treino')
   const inHistory = location.pathname.startsWith('/app/historico')
   const inEvolution = location.pathname.startsWith('/app/evolucao')
-  const atHome = !inExercises && !inRoutines && !inWorkout && !inHistory && !inEvolution
-  const active = inExercises ? 'exercicios' : inRoutines ? 'fichas' : inEvolution || inHistory ? 'progresso' : 'inicio'
+  const inSettings = location.pathname.startsWith('/app/ajustes')
+  const atHome = !inSettings && !inExercises && !inRoutines && !inWorkout && !inHistory && !inEvolution
+  const active = inSettings ? 'ajustes' : inExercises ? 'exercicios' : inRoutines ? 'fichas' : inEvolution || inHistory ? 'progresso' : 'inicio'
   const path = location.pathname.replace(/\/$/, '')
   const detail = inWorkout
     || (inHistory && path !== '/app/historico')
+    || (inSettings && path !== '/app/ajustes')
     || (inEvolution && path !== '/app/evolucao')
     || ((inExercises || inRoutines) && path !== `/app/${active}`)
 
@@ -41,11 +43,12 @@ export function useAppShell(preview: boolean, navigation: readonly { value: stri
   }, [notice])
 
   function showSettings() {
-    setNotice('Os ajustes serão disponibilizados em uma próxima etapa.')
+    if (preview) setNotice('Prévia dos ajustes no catálogo.')
+    else void navigate('/app/ajustes')
   }
 
   function changePage(destination: string) {
-    if (destination === 'ajustes') {
+    if (preview && destination === 'ajustes') {
       showSettings()
       return
     }

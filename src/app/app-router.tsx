@@ -1,5 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { createBrowserRouter, createRoutesFromElements, Navigate, Route, RouterProvider } from 'react-router'
+import { RouterProvider as DomRouterProvider } from 'react-router/dom'
+import { EditExerciseScreen } from '../features/exercises/edit-exercise-screen/edit-exercise-screen'
 import { ExerciseDetailsScreen } from '../features/exercises/exercise-details-screen/exercise-details-screen'
 import { ExerciseFormScreen } from '../features/exercises/exercise-form-screen/exercise-form-screen'
 import { ExerciseLibraryLayout } from '../features/exercises/exercise-library-layout/exercise-library-layout'
@@ -21,6 +23,9 @@ import { WorkoutHistoryDetails } from '../features/workouts/workout-history-deta
 import { WorkoutRecordEditor } from '../features/workouts/workout-record-editor/workout-record-editor'
 import { WorkoutHome } from '../features/workouts/workout-home/workout-home'
 import { AppEntry } from './app-entry'
+import { isAppleTouchDevice, respectNativeHistoryMotion } from './native-history-motion'
+import { SettingsScreen } from '../features/settings/settings-screen'
+import { BackupScreen } from '../features/settings/backup/backup-screen'
 
 const LandingPage = lazy(() => import('../features/landing/landing-page'))
 const HomePreview = lazy(() => import('../design-system/home-preview'))
@@ -31,6 +36,8 @@ const router = createBrowserRouter(createRoutesFromElements(
     <Route path="/" element={<Suspense><LandingPage /></Suspense>} />
     <Route path="/app" element={<AppEntry />}>
       <Route index element={<WorkoutHome />} />
+      <Route path="ajustes" element={<SettingsScreen />} />
+      <Route path="ajustes/backup" element={<BackupScreen />} />
       <Route path="treino/:workoutExerciseId?" element={<SessionScreen />} />
       <Route path="evolucao" element={<EvolutionHome />} />
       <Route path="evolucao/exercicio/:exerciseId" element={<ExerciseEvolution />} />
@@ -46,6 +53,7 @@ const router = createBrowserRouter(createRoutesFromElements(
         <Route index element={<ExerciseLibraryScreen />} />
         <Route path="novo" element={<ExerciseFormScreen />} />
         <Route path=":exerciseId" element={<ExerciseDetailsScreen />} />
+        <Route path=":exerciseId/editar" element={<EditExerciseScreen />} />
       </Route>
       <Route path="fichas" element={<RoutineLibraryLayout />}>
         <Route index element={<RoutineLibraryScreen />} />
@@ -60,6 +68,9 @@ const router = createBrowserRouter(createRoutesFromElements(
   </>,
 ))
 
+respectNativeHistoryMotion(router)
+const Provider = isAppleTouchDevice() ? DomRouterProvider : RouterProvider
+
 export function AppRouter() {
-  return <RouterProvider router={router} />
+  return <Provider router={router} />
 }

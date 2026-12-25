@@ -21,14 +21,14 @@ const mainNavigation = [
   { value: 'exercicios', label: 'Exercícios', href: '/app/exercicios', icon: <Dumbbell aria-hidden="true" /> },
   { value: 'fichas', label: 'Fichas', href: '/app/fichas', icon: <Layers aria-hidden="true" /> },
   { value: 'progresso', label: 'Evolução', href: '/app/evolucao', icon: <ChartNoAxesColumnIncreasing aria-hidden="true" /> },
-  { value: 'ajustes', label: 'Ajustes', href: '#ajustes', icon: <Settings aria-hidden="true" /> },
+  { value: 'ajustes', label: 'Ajustes', href: '/app/ajustes', icon: <Settings aria-hidden="true" /> },
 ] as const
 
 const previewNavigation = [
   { ...mainNavigation[0], href: '#inicio' },
   { ...mainNavigation[1], value: 'treinos', label: 'Treinos', href: '#treinos' },
   { ...mainNavigation[3], href: '#progresso' },
-  mainNavigation[4],
+  { ...mainNavigation[4], href: '#ajustes' },
 ] as const
 
 export function AppShell({ children }: { children?: ReactNode }) {

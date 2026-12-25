@@ -8,14 +8,14 @@ import { Card } from '../../../components/forge/surfaces/card'
 import { IconTile } from '../../../components/forge/surfaces/icon-tile'
 import { DiscardDialog } from '../../../components/forge/overlays/discard-dialog'
 import { ExerciseOptionSheet } from '../exercise-option-sheet/exercise-option-sheet'
-import { equipmentOptions, muscles } from '../exercise-schema'
+import { equipmentOptions, muscles, type RegisteredExercise } from '../exercise-schema'
 import { useExerciseForm } from './use-exercise-form'
 
-export function ExerciseFormScreen() {
+export function ExerciseFormScreen({ exercise }: { exercise?: RegisteredExercise }) {
   const {
     values, saving, error, valid, discardOpen, keepEditing, discardChanges, closeForm,
     update, submit,
-  } = useExerciseForm()
+  } = useExerciseForm(exercise)
 
   return (
     <form onSubmit={submit} noValidate className="flex min-h-full flex-1 flex-col gap-5">
@@ -25,12 +25,12 @@ export function ExerciseFormScreen() {
             variant="ghost"
             className="-ml-2 text-text-primary"
             icon={<ChevronLeft aria-hidden="true" />}
-            aria-label="Voltar à biblioteca"
+            aria-label={exercise ? "Voltar ao exercício" : "Voltar à biblioteca"}
             onClick={closeForm}
           />
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Novo exercício</h1>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{exercise ? 'Editar exercício' : 'Novo exercício'}</h1>
         </div>
-        <p className="text-sm text-text-secondary">Cadastre um exercício personalizado.</p>
+        <p className="text-sm text-text-secondary">{exercise ? 'Atualize as informações do exercício.' : 'Cadastre um exercício personalizado.'}</p>
       </div>
       <Input
         label="Nome do exercício"
@@ -70,7 +70,7 @@ export function ExerciseFormScreen() {
           disabled={!valid}
           loading={saving}
           loadingLabel="Salvando exercício…"
-        >Salvar exercício</Button>
+        >{exercise ? 'Salvar alterações' : 'Salvar exercício'}</Button>
       </div>
       <DiscardDialog
         description="Os dados deste exercício ainda não foram salvos."

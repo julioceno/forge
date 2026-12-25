@@ -5,7 +5,7 @@ import { useExerciseLibrary } from '../hooks/use-exercise-library'
 import { exerciseGroup, filterExercises } from '../exercise-search/exercise-search'
 
 export function useExerciseLibraryScreen() {
-  const { exercises, status, retry, savedId, dismissSaved } = useExerciseLibrary()
+  const { exercises, status, retry, savedId, dismissSaved, dismissEdited } = useExerciseLibrary()
   const navigate = useAppNavigate()
   const [params, setParams] = useRouteQuery()
   const handledSave = useRef<string | undefined>(undefined)
@@ -29,6 +29,7 @@ export function useExerciseLibraryScreen() {
 
   function openExercise(path: string) {
     dismissSaved()
+    dismissEdited()
     void navigate(path, { state: { fromExerciseList: true } })
   }
 

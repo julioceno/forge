@@ -42,3 +42,9 @@ Este documento é a referência de negócio, não uma lista de telas para implem
 
 ### Primeiro acesso
 As boas-vindas aparecem somente enquanto a instalação local não está concluída. O usuário escolhe uma biblioteca inicial opcional de exercícios comuns ou começa do zero, e pode criar a primeira ficha ou explorar o aplicativo. A prévia da ficha é ilustrativa e nunca gera histórico ou fichas reais. Instalações com dados existentes continuam diretamente no app. A conclusão e a eventual importação da biblioteca são atômicas; a etapa anterior é preservada em caso de interrupção.
+
+### Ajustes e backup
+A página de ajustes permite exportar um arquivo JSON versionado com exercícios, fichas, snapshots históricos, peso corporal e meta semanal. A importação verifica formato, unicidade e referências das fichas antes de apresentar a prévia; a substituição é explícita e oferece uma cópia prévia dos dados atuais. Nenhum dado muda ao cancelar ou diante de um arquivo inválido. Exportação e restauração ficam indisponíveis durante sessão ativa para evitar um snapshot incompleto. Não há sincronização nem armazenamento remoto automático.
+
+### Edição de exercícios e treino livre
+Editar exercício mantém o ID e a criação originais; futuras fichas/sessões usam os dados atuais da biblioteca, enquanto snapshots de sessões iniciadas ou concluídas permanecem intactos. Treino livre permite iniciar uma sessão sem ficha, adicionar exercícios e concluir séries seguindo a mesma jornada de registro. Finalizá-lo não cria nem altera fichas.

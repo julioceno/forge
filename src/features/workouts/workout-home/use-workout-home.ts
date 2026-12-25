@@ -5,7 +5,7 @@ import { resumeSession } from '../workout-model'
 import { useWorkout } from '../hooks/use-workout'
 
 export function useWorkoutHome() {
-  const { routines, history, refreshLibrary, ready, session, busy, update } = useWorkout()
+  const { routines, history, refreshLibrary, ready, session, busy, update, start } = useWorkout()
   const navigate = useAppNavigate()
   const [loaded, setLoaded] = useState(false)
   useEffect(() => {
@@ -20,7 +20,13 @@ export function useWorkoutHome() {
     void navigate('/app/treino')
   }
 
+  async function startFreeWorkout() {
+    if (await start()) void navigate('/app/treino')
+  }
+
   return {
+    ready,
+    startFreeWorkout,
     session,
     busy,
     continueWorkout,

@@ -43,6 +43,14 @@ export function useWorkoutLibrary() {
     })
   }
 
+  function editExercise(id: string, input: ExerciseInput) {
+    return enqueue(async () => {
+      const exercise = await saveExercise(input, id)
+      setExercises((current) => current.map((item) => item.id === id ? exercise : item))
+      return exercise
+    })
+  }
+
   function removeExercise(id: string) {
     return enqueue(async () => {
       await deleteExercise(id)
@@ -70,5 +78,5 @@ export function useWorkoutLibrary() {
     void refreshLibrary().catch(() => {})
   }
 
-  return { exercises, routines, libraryStatus, refreshLibrary, registerExercise, removeExercise, persistRoutine, removeRoutine, retryLibrary }
+  return { exercises, routines, libraryStatus, refreshLibrary, registerExercise, editExercise, removeExercise, persistRoutine, removeRoutine, retryLibrary }
 }

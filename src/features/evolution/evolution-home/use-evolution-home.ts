@@ -4,9 +4,8 @@ import { useWorkout } from '../../workouts/hooks/use-workout'
 import { periodHistory, personalRecords, totals, volumeWeeks, weeklyStats } from '../model/analytics'
 
 export function useEvolutionHome() {
-  const { history, ready } = useWorkout()
+  const { history, ready, weeklyTarget } = useWorkout()
   const [params, setParams] = useSearchParams()
-  const weeklyTarget = Number(localStorage.getItem('forge-weekly-goal')) || undefined
   const [query, setQuery] = useState('')
   const [muscle, setMuscle] = useState('Todos')
   const tab = params.get('aba') ?? 'visao'
