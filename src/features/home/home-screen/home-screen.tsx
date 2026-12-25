@@ -1,5 +1,5 @@
 import { ChartNoAxesColumnIncreasing, Dumbbell } from 'lucide-react'
-import type { ReactNode } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Button } from '../../../components/forge/actions/button'
 import { BottomSheet } from '../../../components/forge/overlays/bottom-sheet'
@@ -14,6 +14,7 @@ type HomeProps = {
   name?: string
   workout?: TodayWorkout
   workoutAction?: ReactNode
+  freeWorkoutAction?: ReactNode
   progress?: HomeProgressData
   preview?: boolean
   history?: WorkoutRecord[]
@@ -27,7 +28,7 @@ function greeting(hour: number) {
   return 'Boa noite'
 }
 
-export function HomeScreen({ name, workout, workoutAction, progress = emptyProgress, preview, history }: HomeProps) {
+export function HomeScreen({ name, workout, workoutAction, freeWorkoutAction, progress = emptyProgress, preview, history }: HomeProps) {
   const stats = history ? weeklyStats(history) : undefined
   const latestRecord = history ? personalRecords(history)[0] : undefined
   const now = new Date()
@@ -66,16 +67,21 @@ export function HomeScreen({ name, workout, workoutAction, progress = emptyProgr
           className="block text-xs text-primary">Último recorde · {latestRecord.name} · {latestRecord.kind}</Link>}
       </section>
       <section id="treinos" aria-labelledby="treinos-titulo" className="scroll-mt-3 space-y-3">
-        <h2 id="treinos-titulo" className="text-xl font-bold tracking-tight sm:text-2xl">Treinos</h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 id="treinos-titulo" className="text-xl font-bold tracking-tight sm:text-2xl">Treinos</h2>
+          {freeWorkoutAction}
+        </div>
         <ListRow title="Meus treinos" description={workout ? 'Gerencie seus treinos' : 'Nenhuma ficha cadastrada'}
           className="min-h-17" icon={<Dumbbell className="text-primary" aria-hidden="true" />}
-          wrapAction={(trigger) => (
-            <BottomSheet title="Meus treinos" trigger={trigger}>
-              {workout ? <p className="text-sm"><strong>{workout.name}</strong> · {workout.exerciseCount} {workout.exerciseCount === 1 ? 'exercício' : 'exercícios'}</p>
-                : <p className="text-sm text-text-secondary">Suas fichas aparecerão aqui quando forem cadastradas.</p>}
-            </BottomSheet>
-          )} />
-        <ListRow title="Evolução" description="Acompanhe seu progresso" href="#progresso"
+          {...(preview ? {
+            wrapAction: (trigger: ReactElement) => (
+              <BottomSheet title="Meus treinos" trigger={trigger}>
+                {workout ? <p className="text-sm"><strong>{workout.name}</strong> · {workout.exerciseCount} {workout.exerciseCount === 1 ? 'exercício' : 'exercícios'}</p>
+                  : <p className="text-sm text-text-secondary">Suas fichas aparecerão aqui quando forem cadastradas.</p>}
+              </BottomSheet>
+            ),
+          } : { href: '/app/exercicios' })} />
+        <ListRow title="Evolução" description="Acompanhe seu progresso" href={preview ? '#progresso' : '/app/evolucao'}
           className="min-h-17" icon={<ChartNoAxesColumnIncreasing className="text-primary" aria-hidden="true" />} />
       </section>
     </div>

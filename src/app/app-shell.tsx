@@ -7,7 +7,6 @@ import { WorkoutContext } from '../features/workouts/hooks/workout-context'
 import { usePwaUpdate } from './use-pwa-update'
 import { Outlet } from 'react-router'
 import { twMerge } from 'tailwind-merge'
-import { IconButton } from '../components/forge/actions/icon-button'
 import { AppHeader } from '../components/forge/navigation/app-header'
 import { BottomNavigation } from '../components/forge/navigation/bottom-navigation'
 import { ActiveWorkoutIndicator } from '../features/workouts/active-workout-indicator/active-workout-indicator'
@@ -38,7 +37,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
   const update = usePwaUpdate(!preview, Boolean(workout?.session), location.pathname)
   const reducedMotion = useReducedMotion()
   const appBehavior = useNativeAppBehavior(!preview)
-  const { notice, main, atHome, active, detail, inWorkout, showSettings, changePage, rememberScroll } = useAppShell(preview, mainNavigation)
+  const { notice, main, atHome, active, detail, inWorkout, changePage, rememberScroll } = useAppShell(preview, mainNavigation)
   useRouteMotion(main, !preview)
 
   return (
@@ -51,8 +50,6 @@ export function AppShell({ children }: { children?: ReactNode }) {
         <AppHeader
           variant="app"
           className={twMerge('min-h-17 rounded-none border-0 bg-background px-0 [&_img]:ml-0', inWorkout && '[&_img]:invisible')}
-          actions={atHome && <IconButton variant="secondary" className="rounded-full border-primary/30 bg-primary-muted text-primary"
-            aria-label="Abrir ajustes" icon={<Settings aria-hidden="true" />} onClick={showSettings} />}
         />
         {!preview && <ActiveWorkoutIndicator />}
       </div>

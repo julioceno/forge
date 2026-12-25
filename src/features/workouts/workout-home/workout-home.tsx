@@ -16,34 +16,32 @@ export function WorkoutHome() {
       workout={workout && { name: workout.name, exerciseCount: workout.exercises.length }}
       progress={progress}
       history={history}
+      freeWorkoutAction={!session && (
+        <Button variant="ghost" className="min-h-11 gap-1.5 px-2 font-semibold whitespace-nowrap [&_svg]:size-4"
+          icon={<Dumbbell aria-hidden="true" />} disabled={!ready} loading={busy} onClick={() => void startFreeWorkout()}>
+          Treino livre
+        </Button>
+      )}
       workoutAction={
-        <div className="grid gap-2">
-          <div className="grid grid-cols-[minmax(min-content,1fr)_minmax(min-content,1fr)] gap-2 max-[349px]:-mx-2">
-            {session ? (
-              <Button className={buttonClass} loading={busy} icon={<Play aria-hidden="true" />} onClick={continueWorkout}>
-                {session.phase === 'paused' ? 'Retomar treino' : 'Continuar treino'}
-              </Button>
-            ) : routine ? (
-              <StartWorkoutButton className={buttonClass} routine={routine} />
-            ) : (
-              <Button className={buttonClass} disabled icon={<Play aria-hidden="true" />}>Iniciar treino</Button>
-            )}
-            <Button
-              className={buttonClass}
-              variant="secondary"
-              icon={<ClipboardPenLine aria-hidden="true" />}
-              aria-label="Registrar treino manualmente"
-              onClick={openManual}
-            >
-              Registrar manual
+        <div className="grid grid-cols-[minmax(min-content,1fr)_minmax(min-content,1fr)] gap-2 max-[349px]:-mx-2">
+          {session ? (
+            <Button className={buttonClass} loading={busy} icon={<Play aria-hidden="true" />} onClick={continueWorkout}>
+              {session.phase === 'paused' ? 'Retomar treino' : 'Continuar treino'}
             </Button>
-          </div>
-          {!session && (
-            <Button variant={routine ? 'secondary' : 'primary'} icon={<Dumbbell aria-hidden="true" />}
-              disabled={!ready} loading={busy} onClick={() => void startFreeWorkout()}>
-              Treino livre
-            </Button>
+          ) : routine ? (
+            <StartWorkoutButton className={buttonClass} routine={routine} />
+          ) : (
+            <Button className={buttonClass} disabled icon={<Play aria-hidden="true" />}>Iniciar treino</Button>
           )}
+          <Button
+            className={buttonClass}
+            variant="secondary"
+            icon={<ClipboardPenLine aria-hidden="true" />}
+            aria-label="Registrar treino manualmente"
+            onClick={openManual}
+          >
+            Registrar manual
+          </Button>
         </div>
       }
     />
