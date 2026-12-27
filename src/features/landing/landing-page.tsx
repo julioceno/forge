@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import logo from '../../assets/brand/forge-logo-horizontal.svg'
 import { Button } from '../../components/forge/actions/button'
 import { ProgressChart } from '../../components/forge/progress/progress-chart'
+import { GithubLink } from './github-link'
 import { LandingHero } from './landing-hero'
 import { Reveal } from './reveal'
 import { SeriesDemo } from './series-demo'
@@ -30,13 +31,16 @@ export default function LandingPage() {
 
   return (
     <div data-forge-landing className="min-h-dvh bg-background text-text-primary">
-      <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-3 sm:py-7">
+      <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-3 sm:py-7">
         <a href="#topo" aria-label="Forge, início" className="inline-flex min-h-11 items-center">
-          <img src={logo} alt="Forge" width={333} height={82} className="h-auto w-28 sm:w-36" />
+          <img src={logo} alt="Forge" width={333} height={82} className="h-auto w-24 sm:w-36" />
         </a>
-        <Button onClick={install} loading={requesting} className="rounded-full px-6">
-          {installed ? 'Abrir Forge' : 'Instalar'}
-        </Button>
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <GithubLink compact />
+          <Button onClick={install} loading={requesting} className="rounded-full px-3 sm:px-6">
+            {installed ? 'Abrir Forge' : 'Instalar'}
+          </Button>
+        </div>
       </header>
       <main>
         <LandingHero install={install} installed={installed} requesting={requesting} />
@@ -90,7 +94,10 @@ export default function LandingPage() {
       </main>
       <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 pt-8 pb-[max(2rem,env(safe-area-inset-bottom))] text-sm text-text-secondary">
         <span>Forge · Feito para você melhorar seus treinos.</span>
-        <a className="inline-flex min-h-11 items-center font-semibold hover:text-primary" href="#topo">Voltar ao topo ↑</a>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <GithubLink />
+          <a className="inline-flex min-h-11 items-center font-semibold hover:text-primary" href="#topo">Voltar ao topo ↑</a>
+        </div>
       </footer>
     </div>
   )
