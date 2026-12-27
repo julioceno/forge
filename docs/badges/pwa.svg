@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="63" height="28" viewBox="0 0 63 28">
+  <title>PWA</title>
+  <rect width="63" height="28" fill="#5A0FC8"/>
+  <g transform="translate(10 7)" color="#FFFFFF"><path d="M7 1.5V9M4 6l3 3 3-3M2 9v3h10V9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <text x="31" y="18" fill="#FFFFFF" font-family="Verdana, Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="1.1">PWA</text>
+</svg>

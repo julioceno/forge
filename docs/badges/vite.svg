@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="67" height="28" viewBox="0 0 67 28">
+  <title>Vite</title>
+  <rect width="67" height="28" fill="#6439CC"/>
+  <g transform="translate(10 7)" color="#FFFFFF"><path d="M0.5 2.1 7 13.5 13.5 2.1 8.2 3.1 6.8 7 4.9 3Z" fill="currentColor"/><path d="m7.5.5-2 5h2L7 9l3.7-5.3H8.5L10 .5z" fill="#FFE173"/></g>
+  <text x="31" y="18" fill="#FFFFFF" font-family="Verdana, Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="1.1">VITE</text>
+</svg>

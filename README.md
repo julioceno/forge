@@ -4,15 +4,15 @@
   <p><strong>Planeje seus treinos, registre cada série e acompanhe sua evolução.</strong></p>
   <p>Aplicativo de musculação instalável, gratuito e sem cadastro. Depois do primeiro acesso online, você pode treinar e consultar seu histórico sem internet.</p>
   <p>
-    <a href="https://forge-tan-six.vercel.app/"><img alt="Abrir o Forge" src="https://img.shields.io/badge/Abrir_o_Forge-8DE578?style=for-the-badge&amp;logo=vercel&amp;logoColor=0B0B0B" /></a>
+    <a href="https://forge-tan-six.vercel.app/"><img alt="Abrir o Forge" src="docs/badges/abrir-o-forge.svg" /></a>
   </p>
   <p>
-    <img alt="React" src="https://img.shields.io/badge/React-087EA4?style=for-the-badge&amp;logo=react&amp;logoColor=white" />
-    <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&amp;logo=typescript&amp;logoColor=white" />
-    <img alt="Vite" src="https://img.shields.io/badge/Vite-6439CC?style=for-the-badge&amp;logo=vite&amp;logoColor=white" />
-    <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind_CSS-087A9F?style=for-the-badge&amp;logo=tailwindcss&amp;logoColor=white" />
-    <img alt="PWA" src="https://img.shields.io/badge/PWA-5A0FC8?style=for-the-badge&amp;logo=pwa&amp;logoColor=white" />
-    <img alt="Cypress" src="https://img.shields.io/badge/Cypress-16784B?style=for-the-badge&amp;logo=cypress&amp;logoColor=white" />
+    <img alt="React" src="docs/badges/react.svg" />
+    <img alt="TypeScript" src="docs/badges/typescript.svg" />
+    <img alt="Vite" src="docs/badges/vite.svg" />
+    <img alt="Tailwind CSS" src="docs/badges/tailwind-css.svg" />
+    <img alt="PWA" src="docs/badges/pwa.svg" />
+    <img alt="Cypress" src="docs/badges/cypress.svg" />
   </p>
   <img src="src/assets/landing/forge-phones.webp" width="600" alt="Forge em dois celulares, com a tela inicial e o registro de séries durante o treino" />
   <p>
